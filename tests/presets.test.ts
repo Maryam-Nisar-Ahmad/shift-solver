@@ -2,6 +2,7 @@ import loadHighs from "highs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { checkRules } from "../src/model/checkRules";
 import { solveProblem, type HighsLike } from "../src/model/solve";
+import { unfilledPlaces } from "../src/model/stats";
 import { PRESETS } from "../src/presets";
 import { expectProven } from "./helpers";
 
@@ -12,7 +13,7 @@ beforeAll(async () => {
 
 describe("presets", () => {
   it("has the three team sizes from the plan", () => {
-    expect(PRESETS.map((p) => p.problem.people.length)).toEqual([6, 12, 20]);
+    expect(PRESETS.map((p) => p.problem.people.length)).toEqual([6, 12, 12, 20]);
   });
 
   it("uses unique ids", () => {
@@ -26,13 +27,21 @@ describe("presets", () => {
     it(`${preset.id}: the solver plan passes every rule of the checker`, () => {
       const solution = solveProblem(highs, preset.problem);
       expectProven(solution);
-      expect(solution.emptyPlaces).toBe(0);
       const report = checkRules(preset.problem, solution.roster);
-      expect(report.results.filter((r) => !r.ok).map((r) => r.problems)).toEqual([]);
-      expect(report.ok).toBe(true);
+      if (preset.id === "ward-short") {
+        // Made to be short of night nurses: some places stay empty, every
+        // other rule still holds, and the count on the roster matches.
+        expect(solution.emptyPlaces).toBeGreaterThan(0);
+        expect(report.results.filter((r) => !r.ok).map((r) => r.id)).toEqual(["demand"]);
+        expect(unfilledPlaces(preset.problem, solution.roster)).toBe(solution.emptyPlaces);
+      } else {
+        expect(solution.emptyPlaces).toBe(0);
+        expect(report.results.filter((r) => !r.ok).map((r) => r.problems)).toEqual([]);
+        expect(report.ok).toBe(true);
+      }
       console.log(
         `[preset] ${preset.id}: people=${preset.problem.people.length} shifts=${preset.problem.shifts.length} ` +
-          `checks=${report.totalChecks} quality=${solution.quality} gap=${((solution.gap ?? 0) * 100).toFixed(2)}% ` +
+          `checks=${report.totalChecks} empty=${solution.emptyPlaces} quality=${solution.quality} gap=${((solution.gap ?? 0) * 100).toFixed(2)}% ` +
           `solveMs=${Math.round(solution.solveMs)} (stage1 ${Math.round(solution.stage1Ms)}, stage2 ${Math.round(solution.stage2Ms)})`,
       );
     });
