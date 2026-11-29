@@ -5,6 +5,7 @@ import { greedyRoster } from "../model/greedy";
 import { compare, type Outcome } from "../model/metrics";
 import type { Problem, Roster } from "../model/types";
 import { clear, fmt, h, s } from "./dom";
+import { icon } from "./icons";
 import type { Bench, BenchRow, Tally } from "./findings";
 
 let patternId = 0;
@@ -27,6 +28,26 @@ export function verdictText(o: Outcome): string {
   return o === "win" ? "Optimizer better" : o === "tie" ? "Equal" : "Hand-made better";
 }
 
+function verdict(o: Outcome): HTMLElement {
+  return h("div", { class: `verdict ${o}` }, icon(o === "win" ? "trophy" : o === "tie" ? "minus" : "x"), verdictText(o));
+}
+
+/** The big score at the top of the Compare tab, from the benchmark run. */
+export function renderScore(container: HTMLElement, bench: Bench): void {
+  clear(container);
+  const t = bench.summary.overall;
+  container.append(
+    h("span", { class: "circle c-indigo", style: "width: 64px; height: 64px; border-radius: 20px" }, icon("trophy")),
+    h(
+      "div",
+      { style: "flex: 1 1 260px" },
+      h("div", { class: "big" }, "Optimizer against a careful hand-made method"),
+      h("p", { class: "muted" }, `On ${bench.random.length} random teams, measured on ${bench.measuredOn}. Fewer empty places first, then fairness.`),
+    ),
+    h("span", { class: "badge", id: "score-badge" }, `${t.win} wins, ${t.tie} ties, ${t.loss} losses`),
+  );
+}
+
 function bars(opt: number, greedy: number, digits: number, label: string): SVGElement {
   const id = `hatch-${patternId++}`;
   const width = 260;
@@ -36,7 +57,7 @@ function bars(opt: number, greedy: number, digits: number, label: string): SVGEl
   const len = (v: number) => (v <= 0 ? 0 : Math.max(3, (room * v) / max));
   const row = (y: number, name: string, value: number, cls: string, fill?: string) => [
     s("text", { class: "bar-label", x: 0, y: y + 13 }, name),
-    s("rect", { class: cls, x: left, y, width: len(value), height: 18, rx: 4, ...(fill ? { style: `fill: ${fill}` } : {}) }),
+    s("rect", { class: cls, x: left, y, width: len(value), height: 18, rx: 9, ...(fill ? { style: `fill: ${fill}` } : {}) }),
     s("text", { class: "bar-value", x: left + len(value) + 6, y: y + 13 }, fmt(value, digits)),
   ];
   return s(
@@ -49,7 +70,7 @@ function bars(opt: number, greedy: number, digits: number, label: string): SVGEl
         "pattern",
         { id, width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" },
         s("rect", { width: 6, height: 6, class: "greedy-fill" }),
-        s("rect", { width: 2, height: 6, style: "fill: rgb(255 255 255 / 45%)" }),
+        s("rect", { width: 2, height: 6, style: "fill: rgb(255 255 255 / 50%)" }),
       ),
     ),
     ...row(4, "Optimizer", opt, "opt-fill"),
@@ -73,11 +94,11 @@ export function renderCompareLive(container: HTMLElement, problem: Problem, rost
     grid.append(
       h(
         "div",
-        { class: "card metric" },
+        { class: "card metric lift" },
         h("h3", {}, m.title),
         h("p", { class: "muted" }, m.help, " Lower is better."),
         bars(c.optimizer[m.key], c.greedy[m.key], m.digits, m.title),
-        h("div", { class: "verdict" }, verdictText(c.byMetric[m.key])),
+        verdict(c.byMetric[m.key]),
       ),
     );
   }
@@ -86,9 +107,10 @@ export function renderCompareLive(container: HTMLElement, problem: Problem, rost
       "p",
       { class: "small muted", style: "margin-top: 12px" },
       h("span", { class: "key opt", "aria-hidden": "true" }),
-      "Optimizer (solid)   ",
+      "Optimizer (solid)",
+      h("span", { style: "display: inline-block; width: 16px" }),
       h("span", { class: "key greedy", "aria-hidden": "true" }),
-      `Hand-made method (striped). The hand-made roster took ${fmt(ms, 0)} ms and breaks ${c.greedy.ruleBreaks} rules. Overall: ${verdictText(c.overall).toLowerCase()}.`,
+      `Hand-made method (grey, striped). The hand-made roster took ${fmt(ms, 0)} ms and breaks ${c.greedy.ruleBreaks} rules. Overall: ${verdictText(c.overall).toLowerCase()}.`,
     ),
     grid,
   );
@@ -139,7 +161,8 @@ export function renderBenchTables(bench: Bench): void {
     `Status: ${q.optimal} optimal, ${q.withinGap} within ${bench.gapPercent} percent, ${q.timeLimit} stopped at the time limit, ${q.failed} failed. ` +
     `Every plan passed the rule checker. "Overall" means fewer empty places first, then the fairness score.`;
 
-  const details = h("details", { style: "margin-top: 10px" }, h("summary", {}, "Show all 30 teams"));
+  randomBox.parentElement?.querySelector("details.more")?.remove();
+  const details = h("details", { class: "more", style: "margin-top: 6px" }, h("summary", {}, "Show all 30 teams"));
   details.append(
     h(
       "div",
