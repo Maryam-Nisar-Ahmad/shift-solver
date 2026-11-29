@@ -10,5 +10,9 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
     testTimeout: 60000,
+    // The solver runs long synchronous steps. Separate processes, and not too
+    // many at once, keep the test runner itself responsive.
+    pool: "forks",
+    maxWorkers: 4,
   },
 });
