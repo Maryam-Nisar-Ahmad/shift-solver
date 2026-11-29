@@ -4,9 +4,224 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Shift Solver</title>
+    <meta
+      name="description"
+      content="Build a fair work roster in your browser. A real optimizer (HiGHS) fills every shift, keeps the rest rules, and explains what is missing."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b64be'/%3E%3Crect x='6' y='7' width='8' height='5' rx='1.5' fill='%23fff'/%3E%3Crect x='18' y='7' width='8' height='5' rx='1.5' fill='%23fff' opacity='.55'/%3E%3Crect x='6' y='14' width='8' height='5' rx='1.5' fill='%23fff' opacity='.55'/%3E%3Crect x='18' y='14' width='8' height='5' rx='1.5' fill='%23fff'/%3E%3Crect x='6' y='21' width='8' height='5' rx='1.5' fill='%23fff'/%3E%3Crect x='18' y='21' width='8' height='5' rx='1.5' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
+    />
   </head>
   <body>
-    <div id="app">Shift Solver is loading.</div>
+    <header class="topbar">
+      <div class="wrap">
+        <a class="brand" href="#top">Shift Solver</a>
+        <nav aria-label="Sections">
+          <a href="#plan">Plan</a>
+          <a href="#result">Result</a>
+          <a href="#compare">Compare</a>
+          <a href="#how">How it works</a>
+          <a href="#limits">Limits</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="wrap">
+          <div>
+            <p class="eyebrow">Operations research in your browser</p>
+            <h1>Fair work rosters, built by a real optimizer</h1>
+            <p class="lead">
+              Enter your team and your rules, press Solve, and a mathematical optimizer fills every shift in a
+              few seconds. It keeps the rest rules, spreads the hours fairly, and if something is impossible it
+              tells you why.
+            </p>
+            <div class="hero-actions">
+              <a class="btn primary big" href="#plan">Try an example</a>
+              <a class="btn big" href="#how">How it works</a>
+            </div>
+          </div>
+          <figure class="hero-art">
+            <div id="hero-art"></div>
+            <figcaption>
+              <span>A week of shifts filling in, one cell at a time.</span>
+              <button class="btn small hero-pause" id="hero-pause" type="button" aria-pressed="false">
+                Pause animation
+              </button>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <div class="stats" id="stats" aria-live="polite"></div>
+        <p class="stats-note small muted" id="stats-note"></p>
+
+        <section class="findings reveal" aria-labelledby="findings-title">
+          <h2 id="findings-title">Key findings</h2>
+          <ol id="findings"></ol>
+          <p class="small muted" id="findings-note"></p>
+        </section>
+
+        <section class="block reveal" id="plan" aria-labelledby="plan-title">
+          <h2 id="plan-title">1. Pick a team, then change what you like</h2>
+          <p class="section-intro">
+            Each example is a small story. You can edit every table and rule below, then press Solve. The
+            planning period is one week, Monday to Sunday.
+          </p>
+          <div class="presets" id="presets" role="group" aria-label="Example teams"></div>
+          <p class="story" id="story"></p>
+
+          <details class="editor" open>
+            <summary id="people-summary">People</summary>
+            <p class="small muted">
+              Skills are words split by commas, for example <code>night, lead</code>. Target hours are the hours a
+              person normally works; fairness compares hours against this number. Leave it empty to use the
+              weekly maximum.
+            </p>
+            <div class="table-scroll"><table id="people-table"></table></div>
+            <div class="table-actions">
+              <button class="btn small" id="add-person" type="button">Add person</button>
+            </div>
+          </details>
+
+          <details class="editor" open>
+            <summary id="shifts-summary">Shifts</summary>
+            <p class="small muted">
+              A shift whose end time is earlier than its start time ends the next day, like a night shift from
+              22:00 to 06:00.
+            </p>
+            <div class="table-scroll tall"><table id="shifts-table"></table></div>
+            <div class="table-actions">
+              <button class="btn small" id="add-shift" type="button">Add shift</button>
+            </div>
+          </details>
+
+          <h3>Rules</h3>
+          <div class="rules" id="rules"></div>
+
+          <div class="solve-bar" id="solve-bar">
+            <button class="btn primary big" id="solve" type="button">Solve</button>
+            <button class="btn" id="cancel" type="button" hidden>Cancel</button>
+            <div class="solve-status">
+              <div class="line" id="solve-line" aria-live="polite">Ready. Press Solve to build the roster.</div>
+              <div class="small muted" id="solve-sub"></div>
+            </div>
+          </div>
+          <div class="errors" id="errors" role="alert" hidden></div>
+        </section>
+
+        <section class="block" id="result" aria-labelledby="result-title">
+          <h2 id="result-title">2. The roster</h2>
+          <div id="result-body">
+            <p class="muted">The roster appears here after you press Solve.</p>
+          </div>
+        </section>
+
+        <section class="block reveal" id="compare" aria-labelledby="compare-title">
+          <h2 id="compare-title">3. Compare with a simple hand-made method</h2>
+          <p class="section-intro">
+            The hand-made method works like a careful person with a spreadsheet: it fills the hardest shifts
+            first, gives each place to the person with the lowest share of their target hours so far, and never
+            breaks a rule. But it never goes back to change an earlier choice.
+          </p>
+          <label class="toggle">
+            <input type="checkbox" id="compare-toggle" />
+            Compare the current roster with the hand-made method
+          </label>
+          <div id="compare-live"></div>
+          <h3 style="margin-top: 28px">On 30 random teams</h3>
+          <p class="small muted" id="random-note"></p>
+          <div class="table-scroll" id="random-table"></div>
+          <h3 style="margin-top: 28px">On the examples</h3>
+          <div class="table-scroll" id="preset-table"></div>
+        </section>
+
+        <section class="block reveal" id="how" aria-labelledby="how-title">
+          <h2 id="how-title">How it works</h2>
+          <div class="grid-2">
+            <div>
+              <h3>What is an optimizer?</h3>
+              <p>
+                An optimizer is a program that finds the best choice among a huge number of possible choices.
+                You describe what must be true (the rules) and what you want (for example, fair hours). It then
+                searches in a clever way, so it does not need to try every roster one by one. When it stops, it
+                can also tell you how close its answer is to the best possible one.
+              </p>
+              <p>
+                This page uses <a href="https://highs.dev/">HiGHS</a>, a professional open source solver, compiled
+                to WebAssembly (a fast format that runs inside the browser). Nothing is sent to a server.
+              </p>
+            </div>
+            <div>
+              <h3>Two steps</h3>
+              <ol class="plain">
+                <li>
+                  <strong>Fill as many places as possible.</strong> The solver finds the smallest possible number of
+                  empty places, and proves it.
+                </li>
+                <li>
+                  <strong>Make it fair.</strong> With exactly that number of empty places, it makes the hours, night
+                  shifts and weekend shifts as even as it can. It stops when the plan is proven within
+                  <span id="gap-text">5</span> percent of the fairest one, or at the time limit.
+                </li>
+              </ol>
+              <p>
+                Then an independent rule checker (plain code, not the solver) tests every rule again on the
+                finished roster. The ticks you see come from that checker.
+              </p>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top: 18px">
+            <div class="card">
+              <h3>The rules</h3>
+              <ul class="plain" id="rules-list"></ul>
+            </div>
+            <div class="card">
+              <h3>What the optimizer cares about</h3>
+              <p class="small muted">From most to least important. The numbers are the real weights in the code.</p>
+              <ul class="plain" id="weights-list"></ul>
+            </div>
+          </div>
+          <h3 style="margin-top: 24px">When the rules can not all be met</h3>
+          <p>
+            Some places then stay empty. For every short shift the page counts how many people have the needed
+            skill, how many are away that day, and which rule blocks each of the others. It then tries small
+            changes (for example one more working day in a row) by really solving again, and only shows the
+            changes that fill places, with the new number.
+          </p>
+        </section>
+
+        <section class="block reveal" id="limits" aria-labelledby="limits-title">
+          <h2 id="limits-title">Limits</h2>
+          <ul class="plain">
+            <li>It plans one week at a time. It does not know about last week, so rest and days in a row start fresh on Monday.</li>
+            <li>It has no live changes: if someone calls in sick, edit the table and solve again.</li>
+            <li>It was tested on small teams (up to 20 people in the examples, up to 60 in the table below).</li>
+            <li>Solve time grows with team size. Bigger teams often stop at the time limit, and then the page says how far from the best the plan might be.</li>
+            <li>Fairness is measured over this one week only.</li>
+            <li>The example teams are made up. They are not real people.</li>
+          </ul>
+          <h3>How solve time grows</h3>
+          <p class="small muted" id="scaling-note"></p>
+          <div class="table-scroll" id="scaling-table"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>
+          Shift Solver by Maryam Nisar Ahmad, MIT license. The solver is
+          <a href="https://highs.dev/">HiGHS</a> (MIT license), used through the
+          <a href="https://github.com/lovasoa/highs-js">highs-js</a> package by Ophir Lojkine (MIT license).
+        </p>
+      </div>
+    </footer>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
