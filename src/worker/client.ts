@@ -1,10 +1,11 @@
 // Small helper for the page: send a problem to the worker, get a solution back.
 // `cancel()` stops the worker at once. A fresh worker starts on the next solve.
 
-import type { Problem, Solution } from "../model/types";
+import type { ReportStage, SolveReport } from "../model/report";
+import type { Problem } from "../model/types";
 import type { FromWorker, ToWorker } from "./messages";
 
-export type Stage = "loading" | "empty" | "fairness";
+export type Stage = "loading" | ReportStage;
 
 export class CancelledError extends Error {
   constructor() {
@@ -39,7 +40,7 @@ export class SolverClient {
     }
   }
 
-  solve(problem: Problem, timeLimitSeconds: number, onStage?: (stage: Stage) => void): Promise<Solution> {
+  solve(problem: Problem, timeLimitSeconds: number, onStage?: (stage: Stage) => void): Promise<SolveReport> {
     if (this.pending) this.cancel();
     const worker = this.getWorker();
     const id = this.nextId++;
@@ -57,7 +58,7 @@ export class SolverClient {
         }
         cleanup();
         this.pending = null;
-        if (msg.type === "result") resolve(msg.solution);
+        if (msg.type === "result") resolve(msg.report);
         else reject(new Error(msg.message));
       };
       const onError = (event: ErrorEvent) => {

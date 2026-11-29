@@ -16,11 +16,11 @@ for (const preset of PRESETS) {
   app.querySelector(`#solve-${preset.id}`)!.addEventListener("click", async () => {
     out.textContent = "Solving.";
     const started = performance.now();
-    const solution = await client.solve(preset.problem, 20, (stage) => (out.textContent = `Step: ${stage}`));
+    const { solution, suggestions } = await client.solve(preset.problem, 20, (stage) => (out.textContent = `Step: ${stage}`));
     const wallMs = performance.now() - started;
     const report = checkRules(preset.problem, solution.roster);
     out.textContent =
       `done ${preset.id} quality=${solution.quality} gap=${solution.gap} empty=${solution.emptyPlaces} ` +
-      `solveMs=${Math.round(solution.solveMs)} wallMs=${Math.round(wallMs)} rulesOk=${report.ok} checks=${report.totalChecks}`;
+      `solveMs=${Math.round(solution.solveMs)} wallMs=${Math.round(wallMs)} rulesOk=${report.ok} checks=${report.totalChecks} suggestions=${suggestions.length}`;
   });
 }

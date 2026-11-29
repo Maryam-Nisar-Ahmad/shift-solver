@@ -4,7 +4,8 @@ import loadHighs from "highs";
 // Vite copies the solver's .wasm file into the build and gives its real URL,
 // including the /shift-solver/ path of the live page.
 import wasmUrl from "highs/runtime?url";
-import { solveProblem, type HighsLike } from "../model/solve";
+import { solveAndExplain } from "../model/report";
+import type { HighsLike } from "../model/solve";
 import type { FromWorker, ToWorker } from "./messages";
 
 let highsPromise: Promise<HighsLike> | null = null;
@@ -21,11 +22,11 @@ self.onmessage = async (event: MessageEvent<ToWorker>) => {
   try {
     post({ type: "stage", id, stage: "loading" });
     const highs = await getHighs();
-    const solution = solveProblem(highs, problem, {
+    const report = solveAndExplain(highs, problem, {
       timeLimitSeconds,
       onStage: (stage) => post({ type: "stage", id, stage }),
     });
-    post({ type: "result", id, solution });
+    post({ type: "result", id, report });
   } catch (error) {
     // A failed solver load must not stay cached, so the next try loads again.
     highsPromise = null;

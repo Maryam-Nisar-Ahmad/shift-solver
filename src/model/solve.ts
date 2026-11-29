@@ -105,16 +105,32 @@ function runLp(
   }
 }
 
+/** Stage 1: fewest empty places, solved exactly. */
+function stageOne(highs: HighsLike, problem: Problem, limit: number, parts?: BuildOptions["parts"]) {
+  const model = buildLpModel(problem, { mode: "minEmpty", parts });
+  // The count is a whole number, so an absolute gap below 1 means "proven".
+  const result = runLp(highs, model.lp, { time_limit: limit, mip_rel_gap: 0, mip_abs_gap: 0.5 });
+  return { model, result };
+}
+
+/** Only stage 1: the smallest possible number of empty places, and whether that is proven. */
+export function minimumEmptyPlaces(
+  highs: HighsLike,
+  problem: Problem,
+  timeLimitSeconds = DEFAULT_TIME_LIMIT_SECONDS,
+): { empty: number | null; proven: boolean } {
+  const { result } = stageOne(highs, problem, timeLimitSeconds);
+  if (!result.feasible) return { empty: null, proven: false };
+  return { empty: Math.round(result.objective), proven: result.status === STATUS_OPTIMAL };
+}
+
 export function solveProblem(highs: HighsLike, problem: Problem, options: SolveOptions = {}): Solution {
   const limit = options.timeLimitSeconds ?? DEFAULT_TIME_LIMIT_SECONDS;
   const mipGap = options.mipGap ?? MIP_GAP;
   const started = performance.now();
 
-  // Stage 1: fewest empty places, solved exactly. The count is a whole
-  // number, so an absolute gap below 1 means "proven".
   options.onStage?.("empty");
-  const m1 = buildLpModel(problem, { mode: "minEmpty", parts: options.parts });
-  const r1 = runLp(highs, m1.lp, { time_limit: limit, mip_rel_gap: 0, mip_abs_gap: 0.5 });
+  const { model: m1, result: r1 } = stageOne(highs, problem, limit, options.parts);
   if (!r1.feasible) {
     const roster: Solution["roster"] = {};
     for (const s of problem.shifts) roster[s.id] = [];
