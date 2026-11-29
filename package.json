@@ -1,0 +1,22 @@
+{
+  "name": "shift-solver",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Build a fair work roster in the browser with a real optimizer",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "highs": "1.15.4"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "3.2.7"
+  }
+}

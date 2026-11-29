@@ -1,0 +1,15 @@
+.env
+.env.*
+
+# system noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# node
+node_modules/
+dist/
+.vite/
+coverage/
