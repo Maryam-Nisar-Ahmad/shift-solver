@@ -480,8 +480,8 @@ input[type="range"] {
 }
 
 .blob-a {
-  top: -70px;
-  left: 38%;
+  top: -40px;
+  right: 4%;
   width: 240px;
   opacity: 0.5;
 }
@@ -903,16 +903,10 @@ input[type="range"] {
   margin-bottom: var(--s4);
 }
 
-.step-head .num {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--primary);
-  color: var(--on-primary);
-  font-weight: 800;
-  flex: none;
+.step-head .circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
 }
 
 .step-head h2 {
@@ -2210,6 +2204,16 @@ table.roster tbody tr:last-child td {
   margin-bottom: var(--s5);
 }
 
+.score .circle {
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.score .circle svg.icon {
+  width: 32px;
+  height: 32px;
+}
+
 .score .big {
   font-size: var(--t-2xl);
   font-weight: 850;
@@ -2245,6 +2249,20 @@ table.roster tbody tr:last-child td {
   grid-template-columns: repeat(4, 1fr);
   gap: var(--s4);
   margin-top: var(--s4);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+}
+
+.metric .verdict {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.metric svg {
+  margin: var(--s2) 0 var(--s3);
 }
 
 .metric h3 {
@@ -2582,11 +2600,37 @@ footer .gh {
     border-radius: var(--r3) var(--r3) 0 0;
     padding: var(--s3) var(--s4);
   }
+  .solve-card {
+    gap: var(--s2) var(--s3);
+  }
+  .solve-card .btn {
+    white-space: nowrap;
+  }
   .solve-card .btn.big {
-    flex: 1;
+    flex: 1 1 auto;
+  }
+  .solve-card .solving-grid {
+    display: none;
+  }
+  .solve-status {
+    flex: 1 1 100%;
+    order: 5;
+    font-size: var(--t-sm);
   }
   .banner {
     grid-template-columns: 1fr;
+  }
+  .calendar-head {
+    padding: var(--s3) var(--s4);
+  }
+  .calendar-head .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .calendar-head .actions .btn {
+    padding: 8px 10px;
+    font-size: var(--t-sm);
   }
   .card {
     padding: var(--s4);

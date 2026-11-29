@@ -50,9 +50,9 @@ export function renderScore(container: HTMLElement, bench: Bench): void {
 
 function bars(opt: number, greedy: number, digits: number, label: string): SVGElement {
   const id = `hatch-${patternId++}`;
-  const width = 260;
-  const left = 82;
-  const room = width - left - 44;
+  const width = 220;
+  const left = 74;
+  const room = width - left - 40;
   const max = Math.max(opt, greedy, 1e-9);
   const len = (v: number) => (v <= 0 ? 0 : Math.max(3, (room * v) / max));
   const row = (y: number, name: string, value: number, cls: string, fill?: string) => [

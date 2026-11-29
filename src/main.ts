@@ -418,6 +418,7 @@ async function start(): Promise<void> {
   byId("footer-github").prepend(icon("github"));
   byId("hero-pill").prepend(icon("bolt"));
   byId("hero-pause").prepend(icon("pause"));
+  document.querySelectorAll<HTMLElement>("[data-icon]").forEach((el) => el.append(icon(el.dataset.icon ?? "info")));
   setupTheme(byId<HTMLButtonElement>("theme-toggle"));
   for (let i = 0; i < 21; i++) byId("solving-grid").append(h("i", { style: `animation-delay: ${(i % 7) * 0.12 + Math.floor(i / 7) * 0.2}s` }));
   renderHero(byId("hero-art"), byId<HTMLButtonElement>("hero-pause"));
