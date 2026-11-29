@@ -21,6 +21,8 @@ describe("key findings", () => {
   });
 
   it("never use long dashes", () => {
-    for (const f of keyFindings(bench)) expect(f).not.toMatch(/[–—]/);
+    // 0x2013 and 0x2014 are the two long dash characters.
+    const longDash = new RegExp(`[${String.fromCharCode(0x2013)}${String.fromCharCode(0x2014)}]`);
+    for (const f of keyFindings(bench)) expect(f).not.toMatch(longDash);
   });
 });
