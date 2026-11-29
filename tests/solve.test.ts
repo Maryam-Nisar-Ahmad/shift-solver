@@ -3,8 +3,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildLp, type ModelPart } from "../src/model/buildLp";
 import { checkRules, type RuleId } from "../src/model/checkRules";
 import { solveProblem, type HighsLike } from "../src/model/solve";
+import { unfilledPlaces } from "../src/model/stats";
 import type { Problem, Rules, Shift } from "../src/model/types";
 import { cafe } from "../src/presets/cafe";
+import { expectProven } from "./helpers";
 
 let highs: HighsLike;
 beforeAll(async () => {
@@ -40,20 +42,25 @@ describe("buildLp", () => {
   it("writes a readable LP model", () => {
     const lp = buildLp(solo([{ day: 0, start: "08:00", end: "16:00" }], {}));
     expect(lp).toContain("Minimize");
-    expect(lp).toContain("demand_0: x_0_0 >= 1");
+    expect(lp).toContain("demand_0: x_0_0 = 1");
     expect(lp).toContain("Binary");
     expect(lp.trim().endsWith("End")).toBe(true);
   });
-  it("adds slack only in the relaxed model", () => {
+  it("adds empty place variables only when they are needed", () => {
     const problem = solo([{ day: 0, start: "08:00", end: "16:00" }], {});
     expect(buildLp(problem)).not.toContain("u_0");
-    expect(buildLp(problem, { relaxed: true })).toContain("demand_0: x_0_0 + u_0 >= 1");
+    const stage1 = buildLp(problem, { mode: "minEmpty" });
+    expect(stage1).toContain("demand_0: x_0_0 + u_0 = 1");
+    expect(stage1).toContain("obj: u_0");
+    const stage2 = buildLp(problem, { mode: "full", fixedEmpty: 1 });
+    expect(stage2).toContain("empty_total: u_0 = 1");
   });
   it("writes a valid row when nobody can work a shift", () => {
     const problem = solo([{ day: 0, start: "08:00", end: "16:00", skill: "night" }], {});
-    expect(buildLp(problem)).toContain("demand_0: 0 zero >= 1");
+    expect(buildLp(problem)).toContain("demand_0: 0 zero = 1");
     const solution = solveProblem(highs, problem);
-    expect(solution.status).toBe("relaxed");
+    expectProven(solution);
+    expect(solution.emptyPlaces).toBe(1);
     expect(solution.shortages).toEqual({ s0: 1 });
   });
 });
@@ -69,7 +76,8 @@ describe("cafe with the basic rules only", () => {
     };
     const problem = cafe.problem;
     const solution = solveProblem(highs, problem, { parts });
-    expect(solution.status).toBe("optimal");
+    expectProven(solution);
+    expect(solution.emptyPlaces).toBe(0);
     for (const id of ["known", "demand", "skill", "availability", "maxHoursWeek", "overlap"] as RuleId[]) {
       expect(ruleOk(problem, solution.roster, id), id).toBe(true);
     }
@@ -188,15 +196,67 @@ describe("each rule changes the result", () => {
   for (const c of cases) {
     it(`${c.part}: broken without the rule, kept with it`, () => {
       const without = solveProblem(highs, c.problem, { parts: { [c.part]: false } });
-      expect(without.status).toBe("optimal");
+      expectProven(without);
+      expect(without.emptyPlaces).toBe(0);
       expect(ruleOk(c.problem, without.roster, c.rule)).toBe(false);
 
       const withRule = solveProblem(highs, c.problem);
-      expect(withRule.status).toBe("relaxed");
+      expectProven(withRule);
+      expect(withRule.emptyPlaces).toBeGreaterThan(0);
       expect(ruleOk(c.problem, withRule.roster, c.rule)).toBe(true);
       // The relaxed plan breaks no rule except the empty places.
       const report = checkRules(c.problem, withRule.roster);
       expect(report.results.filter((r) => !r.ok).map((r) => r.id)).toEqual(["demand"]);
     });
   }
+});
+
+describe("two stage solve", () => {
+  // Small cases, some with empty places and some without, with fairness on.
+  const team = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      id: `p${i}`,
+      name: `P${i}`,
+      skills: i % 2 === 0 ? ["night"] : [],
+      maxHoursPerWeek: i % 3 === 0 ? 24 : 40,
+      unavailableDays: [i % 7],
+    }));
+  const small: Problem[] = [
+    ...cases.map((c) => ({ ...c.problem, rules: { ...c.problem.rules, fairnessWeight: 5 } })),
+    ...[3, 4, 5].map((n) => ({
+      title: `team ${n}`,
+      people: team(n),
+      shifts: [0, 1, 2, 3, 4, 5, 6].flatMap((day) => [
+        { id: `e${day}`, name: "Early", day, start: "06:00", end: "14:00", required: 1 },
+        { id: `l${day}`, name: "Late", day, start: "14:00", end: "22:00", required: 1 },
+        { id: `n${day}`, name: "Night", day, start: "22:00", end: "06:00", required: 1, skill: "night" },
+      ]),
+      rules: { maxHoursPerDay: 10, minRestHours: 11, maxDaysInRow: 5, oneShiftPerDay: true, minDaysOff: 2, fairnessWeight: 5 },
+    })),
+  ];
+
+  it("never gets an extra empty place from the 5 percent gap", () => {
+    for (const problem of small) {
+      const loose = solveProblem(highs, problem);
+      const exact = solveProblem(highs, problem, { mipGap: 0 });
+      expect(loose.emptyPlaces, problem.title).toBe(exact.emptyPlaces);
+      // The number is also true on the roster itself, counted by plain code.
+      expect(unfilledPlaces(problem, loose.roster), problem.title).toBe(loose.emptyPlaces);
+      expect(unfilledPlaces(problem, exact.roster), problem.title).toBe(exact.emptyPlaces);
+      // And the roster breaks no rule other than the empty places.
+      const broken = checkRules(problem, loose.roster).results.filter((r) => !r.ok).map((r) => r.id);
+      expect(broken.filter((id) => id !== "demand"), problem.title).toEqual([]);
+      expectProven(loose);
+      expect(exact.quality).toBe("optimal");
+    }
+  });
+
+  it("keeps the cafe objective within 5 percent of the exact best", () => {
+    const loose = solveProblem(highs, cafe.problem);
+    const exact = solveProblem(highs, cafe.problem, { mipGap: 0 });
+    expectProven(loose);
+    expect(exact.quality).toBe("optimal");
+    expect(loose.objective!).toBeLessThanOrEqual(exact.objective! * 1.05 + 1e-9);
+    console.log(`[gap] cafe objective at 5 percent gap = ${loose.objective!.toFixed(2)}, exact = ${exact.objective!.toFixed(2)}`);
+  });
 });
