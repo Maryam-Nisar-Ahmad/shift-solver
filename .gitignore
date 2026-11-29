@@ -13,3 +13,7 @@ node_modules/
 dist/
 .vite/
 coverage/
+
+# python
+.venv/
+__pycache__/
