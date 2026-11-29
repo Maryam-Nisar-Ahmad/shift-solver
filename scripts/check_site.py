@@ -224,6 +224,10 @@ def check_page(browser, width: int, scheme: str, problems: list[str]) -> None:
     page.click("#tab-result")
 
     # A roster cell shows its tooltip on hover.
+    # Scroll the cell to the middle at once (the page scrolls smoothly, and a
+    # hover during the scroll could land on the sticky top bar instead).
+    page.evaluate("document.querySelector('#result-body .cell').scrollIntoView({block: 'center', behavior: 'instant'})")
+    page.wait_for_timeout(200)
     page.hover("#result-body .cell")
     page.wait_for_selector("#roster-tooltip", state="visible")
     tip = page.text_content("#roster-tooltip") or ""
