@@ -80,11 +80,22 @@ function blockPhrase(problem: Problem, rule: RuleId, count: number): string {
   }
 }
 
-/** Which rules (other than empty places) break if this person is added to this shift. */
+/**
+ * Which rules (other than empty places) break if this person is added to this
+ * shift. Every rule except "enough people" is about one person only, so the
+ * checker is run on that person alone, which is much faster.
+ */
 export function blockingRules(problem: Problem, roster: Roster, personId: string, shiftId: string): RuleId[] {
-  const trial: Roster = { ...roster, [shiftId]: [...(roster[shiftId] ?? []), personId] };
-  const report = checkRules(problem, trial);
-  return report.results.filter((r) => !r.ok && r.id !== "demand" && r.id !== "known").map((r) => r.id);
+  const person = problem.people.find((p) => p.id === personId);
+  if (!person) return ["known"];
+  const own: Roster = {};
+  for (const [sid, ids] of Object.entries(roster)) {
+    if (ids.includes(personId)) own[sid] = [personId];
+  }
+  if (own[shiftId]) return ["known"]; // already on this shift
+  own[shiftId] = [personId];
+  const report = checkRules({ ...problem, people: [person] }, own);
+  return report.results.filter((r) => !r.ok && r.id !== "demand").map((r) => r.id);
 }
 
 export function explainShortages(problem: Problem, roster: Roster): ShortageExplanation[] {
