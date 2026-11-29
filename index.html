@@ -11,45 +11,86 @@
     <meta name="color-scheme" content="light dark" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b64be'/%3E%3Crect x='6' y='7' width='8' height='5' rx='1.5' fill='%23fff'/%3E%3Crect x='18' y='7' width='8' height='5' rx='1.5' fill='%23fff' opacity='.55'/%3E%3Crect x='6' y='14' width='8' height='5' rx='1.5' fill='%23fff' opacity='.55'/%3E%3Crect x='18' y='14' width='8' height='5' rx='1.5' fill='%23fff'/%3E%3Crect x='6' y='21' width='8' height='5' rx='1.5' fill='%23fff'/%3E%3Crect x='18' y='21' width='8' height='5' rx='1.5' fill='%23fff' opacity='.55'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Crect x='6' y='7' width='8' height='5' rx='1.5' fill='%23fff'/%3E%3Crect x='18' y='7' width='8' height='5' rx='1.5' fill='%23fff' opacity='.6'/%3E%3Crect x='6' y='14' width='8' height='5' rx='1.5' fill='%23fff' opacity='.6'/%3E%3Crect x='18' y='14' width='8' height='5' rx='1.5' fill='%23fff'/%3E%3Crect x='6' y='21' width='8' height='5' rx='1.5' fill='%23fff'/%3E%3Crect x='18' y='21' width='8' height='5' rx='1.5' fill='%23fff' opacity='.6'/%3E%3C/svg%3E"
     />
+    <script>
+      // Apply a saved theme choice before the page paints, to avoid a flash.
+      try {
+        const t = localStorage.getItem("shift-solver-theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <header class="topbar">
       <div class="wrap">
-        <a class="brand" href="#top">Shift Solver</a>
-        <nav aria-label="Sections">
-          <a href="#plan">Plan</a>
-          <a href="#result">Result</a>
-          <a href="#compare">Compare</a>
-          <a href="#how">How it works</a>
-          <a href="#limits">Limits</a>
+        <a class="brand" href="#top" aria-label="Shift Solver, back to top">
+          <span class="brand-mark" id="brand-mark"></span>
+          <span class="brand-text">Shift Solver</span>
+        </a>
+        <nav aria-label="Steps">
+          <a href="#step-pick">1 Pick a team</a>
+          <a href="#step-edit">2 Edit</a>
+          <a href="#step-solve">3 Solve</a>
+          <a href="#tabs">Result</a>
         </nav>
+        <div class="tools">
+          <button class="btn ghost icon-only" id="theme-toggle" type="button" aria-label="Switch to dark mode"></button>
+          <a
+            class="btn ghost icon-only"
+            id="github-link"
+            href="https://github.com/maryam-nisar-ahmad/shift-solver"
+            aria-label="Source code on GitHub"
+          ></a>
+        </div>
       </div>
     </header>
 
     <main id="top">
       <section class="hero">
+        <div class="hero-deco" aria-hidden="true">
+          <svg class="blob-a" viewBox="0 0 200 200">
+            <path
+              d="M45 -58C58 -47 68 -31 71 -14C74 3 70 21 60 35C49 49 32 59 13 65C-6 71 -27 73 -43 64C-59 55 -71 35 -74 15C-77 -6 -71 -28 -58 -41C-45 -54 -23 -59 -3 -56C17 -53 33 -69 45 -58Z"
+              transform="translate(100 100)"
+              style="fill: var(--primary-soft)"
+            />
+          </svg>
+          <svg class="blob-b" viewBox="0 0 200 200">
+            <path
+              d="M38 -50C50 -38 60 -25 66 -8C72 9 74 29 64 42C54 55 32 61 11 65C-10 69 -29 70 -46 60C-62 50 -75 28 -76 7C-77 -15 -66 -36 -50 -48C-35 -60 -17 -63 -1 -62C16 -61 26 -62 38 -50Z"
+              transform="translate(100 100)"
+              style="fill: var(--teal-soft)"
+            />
+          </svg>
+          <svg class="dots" viewBox="0 0 120 80">
+            <g style="fill: var(--line-strong)">
+              <circle cx="6" cy="6" r="2.5" /><circle cx="26" cy="6" r="2.5" /><circle cx="46" cy="6" r="2.5" /><circle cx="66" cy="6" r="2.5" /><circle cx="86" cy="6" r="2.5" /><circle cx="106" cy="6" r="2.5" />
+              <circle cx="6" cy="26" r="2.5" /><circle cx="26" cy="26" r="2.5" /><circle cx="46" cy="26" r="2.5" /><circle cx="66" cy="26" r="2.5" /><circle cx="86" cy="26" r="2.5" /><circle cx="106" cy="26" r="2.5" />
+              <circle cx="6" cy="46" r="2.5" /><circle cx="26" cy="46" r="2.5" /><circle cx="46" cy="46" r="2.5" /><circle cx="66" cy="46" r="2.5" /><circle cx="86" cy="46" r="2.5" /><circle cx="106" cy="46" r="2.5" />
+              <circle cx="6" cy="66" r="2.5" /><circle cx="26" cy="66" r="2.5" /><circle cx="46" cy="66" r="2.5" /><circle cx="66" cy="66" r="2.5" /><circle cx="86" cy="66" r="2.5" /><circle cx="106" cy="66" r="2.5" />
+            </g>
+          </svg>
+        </div>
         <div class="wrap">
           <div>
-            <p class="eyebrow">Operations research in your browser</p>
-            <h1>Fair work rosters, built by a real optimizer</h1>
+            <p class="pill" id="hero-pill">A real optimizer, right in your browser</p>
+            <h1>Fair work rosters, <span class="hl">built in seconds</span></h1>
             <p class="lead">
-              Enter your team and your rules, press Solve, and a mathematical optimizer fills every shift in a
-              few seconds. It keeps the rest rules, spreads the hours fairly, and if something is impossible it
-              tells you why.
+              Tell it who is on your team and what the rules are. It fills every shift, keeps the rest rules,
+              shares the hours fairly, and tells you why when something is impossible.
             </p>
             <div class="hero-actions">
-              <a class="btn primary big" href="#plan">Try an example</a>
-              <a class="btn big" href="#how">How it works</a>
+              <button class="btn primary big" id="try-cafe" type="button">Try the cafe</button>
+              <button class="btn big" id="see-how" type="button">See how it works</button>
             </div>
           </div>
           <figure class="hero-art">
             <div id="hero-art"></div>
             <figcaption>
-              <span>A week of shifts filling in, one cell at a time.</span>
-              <button class="btn small hero-pause" id="hero-pause" type="button" aria-pressed="false">
-                Pause animation
+              <span>Early, late and night shifts filling a week.</span>
+              <button class="btn ghost hero-pause" id="hero-pause" type="button" aria-pressed="false" aria-label="Pause animation">
+                Pause
               </button>
             </figcaption>
           </figure>
@@ -63,151 +104,194 @@
         <section class="findings reveal" aria-labelledby="findings-title">
           <h2 id="findings-title">Key findings</h2>
           <ol id="findings"></ol>
-          <p class="small muted" id="findings-note"></p>
+          <p class="small muted findings-note" id="findings-note"></p>
         </section>
 
-        <section class="block reveal" id="plan" aria-labelledby="plan-title">
-          <h2 id="plan-title">1. Pick a team, then change what you like</h2>
-          <p class="section-intro">
-            Each example is a small story. You can edit every table and rule below, then press Solve. The
-            planning period is one week, Monday to Sunday.
-          </p>
-          <div class="presets" id="presets" role="group" aria-label="Example teams"></div>
-          <p class="story" id="story"></p>
+        <section class="planner" id="plan" aria-labelledby="plan-title">
+          <h2 id="plan-title" class="planner-title">Make your roster in three steps</h2>
+          <ol class="stepper" id="stepper">
+            <li data-step="pick"><a href="#step-pick"><span class="num">1</span><span class="label">Pick a team</span></a></li>
+            <li data-step="edit"><a href="#step-edit"><span class="num">2</span><span class="label">Edit team and rules</span></a></li>
+            <li data-step="solve"><a href="#step-solve"><span class="num">3</span><span class="label">Solve</span></a></li>
+          </ol>
 
-          <details class="editor" open>
-            <summary id="people-summary">People</summary>
-            <p class="small muted">
-              Skills are words split by commas, for example <code>night, lead</code>. Target hours are the hours a
-              person normally works; fairness compares hours against this number. Leave it empty to use the
-              weekly maximum.
-            </p>
-            <div class="table-scroll"><table id="people-table"></table></div>
-            <div class="table-actions">
-              <button class="btn small" id="add-person" type="button">Add person</button>
+          <div class="step" id="step-pick">
+            <div class="step-head">
+              <span class="num" aria-hidden="true">1</span>
+              <div>
+                <h2>Pick a team</h2>
+                <p class="muted small">Four made up teams, each with a small story. You can change everything after.</p>
+              </div>
             </div>
-          </details>
-
-          <details class="editor" open>
-            <summary id="shifts-summary">Shifts</summary>
-            <p class="small muted">
-              A shift whose end time is earlier than its start time ends the next day, like a night shift from
-              22:00 to 06:00.
-            </p>
-            <div class="table-scroll tall"><table id="shifts-table"></table></div>
-            <div class="table-actions">
-              <button class="btn small" id="add-shift" type="button">Add shift</button>
-            </div>
-          </details>
-
-          <h3>Rules</h3>
-          <div class="rules" id="rules"></div>
-
-          <div class="solve-bar" id="solve-bar">
-            <button class="btn primary big" id="solve" type="button">Solve</button>
-            <button class="btn" id="cancel" type="button" hidden>Cancel</button>
-            <div class="solve-status">
-              <div class="line" id="solve-line" aria-live="polite">Ready. Press Solve to build the roster.</div>
-              <div class="small muted" id="solve-sub"></div>
-            </div>
+            <div class="presets" id="presets" role="group" aria-label="Example teams"></div>
+            <p class="story" id="story"></p>
           </div>
-          <div class="errors" id="errors" role="alert" hidden></div>
-        </section>
 
-        <section class="block" id="result" aria-labelledby="result-title">
-          <h2 id="result-title">2. The roster</h2>
-          <div id="result-body">
-            <p class="muted">The roster appears here after you press Solve.</p>
+          <div class="step" id="step-edit">
+            <div class="step-head">
+              <span class="num" aria-hidden="true">2</span>
+              <div>
+                <h2>Edit team and rules</h2>
+                <p class="muted small">The planning period is one week, Monday to Sunday.</p>
+              </div>
+            </div>
+            <details class="editor" id="people-editor">
+              <summary id="people-summary">People</summary>
+              <div class="editor-body">
+                <p class="small muted editor-help">
+                  Tap a skill to give it or take it away. Red days: not available. Teal days: would like the day off (a wish, not a rule).
+                  Target hours are the hours a person normally works; fairness compares hours against this number.
+                </p>
+                <div class="people-list" id="people-list"></div>
+                <div class="editor-actions">
+                  <button class="btn" id="add-person" type="button">Add person</button>
+                </div>
+              </div>
+            </details>
+            <details class="editor" id="shifts-editor">
+              <summary id="shifts-summary">Shifts</summary>
+              <div class="editor-body">
+                <p class="small muted editor-help">
+                  Each row is one kind of shift. Under each day, write how many people it needs (0 or empty means no shift that
+                  day). A shift that ends before it starts ends the next day, like 22:00 to 06:00.
+                </p>
+                <div class="shift-types" id="shift-types"></div>
+                <div class="editor-actions">
+                  <button class="btn" id="add-shift" type="button">Add shift type</button>
+                </div>
+              </div>
+            </details>
+            <h3>Rules</h3>
+            <div class="rules" id="rules"></div>
+          </div>
+
+          <div class="step" id="step-solve">
+            <div class="step-head">
+              <span class="num" aria-hidden="true">3</span>
+              <div>
+                <h2>Solve</h2>
+                <p class="muted small">The optimizer runs in the background, so the page keeps working. You can cancel at any time.</p>
+              </div>
+            </div>
+            <div class="solve-card" id="solve-bar">
+              <button class="btn primary big" id="solve" type="button">Solve my roster</button>
+              <button class="btn" id="cancel" type="button" hidden>Cancel</button>
+              <div class="solving-grid" id="solving-grid" aria-hidden="true" hidden></div>
+              <div class="solve-status">
+                <div class="line" id="solve-line" aria-live="polite">Ready when you are.</div>
+                <div class="small muted" id="solve-sub"></div>
+              </div>
+              <div class="shimmer" id="shimmer" hidden></div>
+            </div>
+            <div class="errors" id="errors" role="alert" hidden></div>
           </div>
         </section>
 
-        <section class="block reveal" id="compare" aria-labelledby="compare-title">
-          <h2 id="compare-title">3. Compare with a simple hand-made method</h2>
-          <p class="section-intro">
-            The hand-made method works like a careful person with a spreadsheet: it fills the hardest shifts
-            first, gives each place to the person with the lowest share of their target hours so far, and never
-            breaks a rule. But it never goes back to change an earlier choice.
-          </p>
-          <label class="toggle">
-            <input type="checkbox" id="compare-toggle" />
-            Compare the current roster with the hand-made method
-          </label>
-          <div id="compare-live"></div>
-          <h3 style="margin-top: 28px">On 30 random teams</h3>
-          <p class="small muted" id="random-note"></p>
-          <div class="table-scroll" id="random-table"></div>
-          <h3 style="margin-top: 28px">On the examples</h3>
-          <div class="table-scroll" id="preset-table"></div>
-        </section>
-
-        <section class="block reveal" id="how" aria-labelledby="how-title">
-          <h2 id="how-title">How it works</h2>
-          <div class="grid-2">
-            <div>
-              <h3>What is an optimizer?</h3>
-              <p>
-                An optimizer is a program that finds the best choice among a huge number of possible choices.
-                You describe what must be true (the rules) and what you want (for example, fair hours). It then
-                searches in a clever way, so it does not need to try every roster one by one. When it stops, it
-                can also tell you how close its answer is to the best possible one.
-              </p>
-              <p>
-                This page uses <a href="https://highs.dev/">HiGHS</a>, a professional open source solver, compiled
-                to WebAssembly (a fast format that runs inside the browser). Nothing is sent to a server.
-              </p>
-            </div>
-            <div>
-              <h3>Two steps</h3>
-              <ol class="plain">
-                <li>
-                  <strong>Fill as many places as possible.</strong> The solver finds the smallest possible number of
-                  empty places, and proves it.
-                </li>
-                <li>
-                  <strong>Make it fair.</strong> With exactly that number of empty places, it makes the hours, night
-                  shifts and weekend shifts as even as it can. It stops when the plan is proven within
-                  <span id="gap-text">5</span> percent of the fairest one, or at the time limit.
-                </li>
-              </ol>
-              <p>
-                Then an independent rule checker (plain code, not the solver) tests every rule again on the
-                finished roster. The ticks you see come from that checker.
-              </p>
-            </div>
+        <section class="tabs-shell" id="tabs" aria-label="Result and more">
+          <div class="tablist" role="tablist" aria-label="Result and more" id="tablist">
+            <button class="tab" role="tab" id="tab-result" aria-controls="panel-result" aria-selected="true">Result</button>
+            <button class="tab" role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">Compare</button>
+            <button class="tab" role="tab" id="tab-why" aria-controls="panel-why" aria-selected="false" tabindex="-1">Why not 100 percent?</button>
+            <button class="tab" role="tab" id="tab-how" aria-controls="panel-how" aria-selected="false" tabindex="-1">How it works</button>
+            <button class="tab" role="tab" id="tab-limits" aria-controls="panel-limits" aria-selected="false" tabindex="-1">Limits</button>
           </div>
-          <div class="grid-2" style="margin-top: 18px">
+
+          <div class="tabpanel" role="tabpanel" id="panel-result" aria-labelledby="tab-result" tabindex="0">
+            <div id="result-body"></div>
+          </div>
+
+          <div class="tabpanel" role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" tabindex="0" hidden>
+            <div class="score" id="score"></div>
             <div class="card">
-              <h3>The rules</h3>
-              <ul class="plain" id="rules-list"></ul>
+              <h3>Your roster against a simple hand-made method</h3>
+              <p class="muted small">
+                The hand-made method works like a careful person with a spreadsheet: it fills the hardest shifts first, gives
+                each place to the person with the lowest share of their target hours so far, and never breaks a rule. But it
+                never goes back to change an earlier choice.
+              </p>
+              <label class="toggle-row">
+                <span class="switch"><input type="checkbox" id="compare-toggle" checked /><span class="track"></span></span>
+                Show the comparison for my roster
+              </label>
+              <div id="compare-live"></div>
             </div>
-            <div class="card">
-              <h3>What the optimizer cares about</h3>
-              <p class="small muted">From most to least important. The numbers are the real weights in the code.</p>
-              <ul class="plain" id="weights-list"></ul>
+            <div class="stack" style="margin-top: 24px">
+              <div>
+                <h3>On 30 random teams</h3>
+                <p class="small muted" id="random-note"></p>
+                <div class="table-scroll" id="random-table"></div>
+              </div>
+              <div>
+                <h3>On the examples</h3>
+                <div class="table-scroll" id="preset-table"></div>
+              </div>
             </div>
           </div>
-          <h3 style="margin-top: 24px">When the rules can not all be met</h3>
-          <p>
-            Some places then stay empty. For every short shift the page counts how many people have the needed
-            skill, how many are away that day, and which rule blocks each of the others. It then tries small
-            changes (for example one more working day in a row) by really solving again, and only shows the
-            changes that fill places, with the new number.
-          </p>
-        </section>
 
-        <section class="block reveal" id="limits" aria-labelledby="limits-title">
-          <h2 id="limits-title">Limits</h2>
-          <ul class="plain">
-            <li>It plans one week at a time. It does not know about last week, so rest and days in a row start fresh on Monday.</li>
-            <li>It has no live changes: if someone calls in sick, edit the table and solve again.</li>
-            <li>It was tested on small teams (up to 20 people in the examples, up to 60 in the table below).</li>
-            <li>Solve time grows with team size. Bigger teams often stop at the time limit, and then the page says how far from the best the plan might be.</li>
-            <li>Fairness is measured over this one week only.</li>
-            <li>The example teams are made up. They are not real people.</li>
-          </ul>
-          <h3>How solve time grows</h3>
-          <p class="small muted" id="scaling-note"></p>
-          <div class="table-scroll" id="scaling-table"></div>
+          <div class="tabpanel" role="tabpanel" id="panel-why" aria-labelledby="tab-why" tabindex="0" hidden>
+            <div id="why-body"></div>
+          </div>
+
+          <div class="tabpanel" role="tabpanel" id="panel-how" aria-labelledby="tab-how" tabindex="0" hidden>
+            <ul class="how-steps" id="how-steps"></ul>
+            <div class="grid-2">
+              <div class="card">
+                <h3>What is an optimizer?</h3>
+                <p>
+                  An optimizer is a program that finds the best choice among a huge number of possible choices. You describe what
+                  must be true (the rules) and what you want (for example, fair hours). It then searches in a clever way, so it
+                  does not need to try every roster one by one. When it stops, it can also tell you how close its answer is to
+                  the best possible one.
+                </p>
+                <p class="muted">
+                  This page uses <a href="https://highs.dev/">HiGHS</a>, a professional open source solver, compiled to
+                  WebAssembly (a fast format that runs inside the browser). Nothing is sent to a server.
+                </p>
+              </div>
+              <div class="card">
+                <h3>The rules</h3>
+                <ul class="ticks" id="rules-list"></ul>
+              </div>
+              <div class="card">
+                <h3>What the optimizer cares about</h3>
+                <p class="small muted">From most to least important. The numbers are the real weights in the code.</p>
+                <ul class="ticks" id="weights-list"></ul>
+              </div>
+              <div class="card">
+                <h3>When the rules can not all be met</h3>
+                <p>
+                  Some places then stay empty. For every short shift the page counts how many people have the needed skill, how
+                  many are away that day, and which rule blocks each of the others.
+                </p>
+                <p>
+                  It then tries small changes (for example one more working day in a row) by really solving again, and only
+                  shows the changes that fill places, with the new number.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tabpanel" role="tabpanel" id="panel-limits" aria-labelledby="tab-limits" tabindex="0" hidden>
+            <div class="grid-2">
+              <div class="card">
+                <h3>What it does not do</h3>
+                <ul class="plain">
+                  <li>It plans one week at a time. It does not know about last week, so rest and days in a row start fresh on Monday.</li>
+                  <li>No live changes: if someone calls in sick, edit the team and solve again.</li>
+                  <li>It was tested on small teams (up to 20 people in the examples, up to 60 in the table).</li>
+                  <li>Solve time grows with team size. Bigger teams often stop at the time limit, and then the page says how far from the best the plan might be.</li>
+                  <li>Fairness is measured over this one week only.</li>
+                  <li>The suggestions try one small change at a time. A mix of changes may help more.</li>
+                  <li>The example teams are made up. They are not real people.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>How solve time grows</h3>
+                <p class="small muted" id="scaling-note"></p>
+                <div class="table-scroll" id="scaling-table"></div>
+              </div>
+            </div>
+          </div>
         </section>
       </div>
     </main>
@@ -215,13 +299,14 @@
     <footer>
       <div class="wrap">
         <p>
-          Shift Solver by Maryam Nisar Ahmad, MIT license. The solver is
-          <a href="https://highs.dev/">HiGHS</a> (MIT license), used through the
-          <a href="https://github.com/lovasoa/highs-js">highs-js</a> package by Ophir Lojkine (MIT license).
+          Shift Solver by Maryam Nisar Ahmad, MIT license. Solver: <a href="https://highs.dev/">HiGHS</a> (MIT), used through
+          <a href="https://github.com/lovasoa/highs-js">highs-js</a> by Ophir Lojkine (MIT).
         </p>
+        <a class="gh" id="footer-github" href="https://github.com/maryam-nisar-ahmad/shift-solver">Source on GitHub</a>
       </div>
     </footer>
 
+    <div id="toast-root" aria-live="polite"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
