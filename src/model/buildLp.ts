@@ -4,10 +4,21 @@
 // Main variable: x_p_s is 1 if person number p works shift number s, else 0.
 // Helper variable: w_p_d is 1 if person p may work on day d (needed for the
 // "days in a row" and "days off" rules).
-// Relaxed model only: u_s is the number of empty places on shift s.
+// u_s is the number of empty places on shift s. It only exists when some
+// places can not be filled.
+//
+// The solve has two stages (see solve.ts):
+// Stage 1 ("minEmpty"): find the smallest possible number of empty places.
+// Stage 2 ("full"): keep exactly that number of empty places and make the
+// plan as fair and pleasant as possible.
+// Fairness: hmax and hmin hold the highest and lowest "hours as a share of
+// target" over all people (in percent). Same for nights (nmax, nmin) and
+// weekends (emax, emin). The objective makes the gaps small.
 
-import { restGapHours, shiftHours } from "./time";
+import { canWork, fairnessGroups, targetOf } from "./eligibility";
+import { isNightShift, isWeekendShift, restGapHours, shiftHours } from "./time";
 import { DAYS_IN_PERIOD, type Problem } from "./types";
+import { FULL_TIME_HOURS, WEIGHTS } from "./weights";
 
 /** Parts of the model. Tests switch single parts off to prove each one matters. */
 export type ModelPart =
@@ -22,23 +33,19 @@ export type ModelPart =
   | "daysOff";
 
 export interface BuildOptions {
-  /** Allow empty places on shifts, at a very high cost. */
-  relaxed?: boolean;
+  /** "minEmpty" for stage 1, "full" (the default) for stage 2. */
+  mode?: "minEmpty" | "full";
+  /** Stage 2 only: the number of empty places found in stage 1. */
+  fixedEmpty?: number;
   /** Set a part to false to leave it out of the model. */
   parts?: Partial<Record<ModelPart, boolean>>;
 }
 
-// Objective weights. They are kept here, in one place, so they are easy to see.
-export const WEIGHTS = {
-  /** Cost of one worked hour. Keeps the plan lean: no extra people on a shift. */
-  hour: 0.01,
-  /** Cost of one empty place in the relaxed model. Far bigger than everything else. */
-  shortage: 1000,
-};
-
 export const xName = (p: number, s: number) => `x_${p}_${s}`;
 export const wName = (p: number, d: number) => `w_${p}_${d}`;
 export const uName = (s: number) => `u_${s}`;
+
+type Terms = Array<[number, string]>;
 
 function num(n: number): string {
   // Short, exact enough number text, never in exponent form.
@@ -46,13 +53,13 @@ function num(n: number): string {
 }
 
 /** Writes a sum such as "8 x_0_1 + 8 x_0_2", wrapped over short lines. */
-function sum(terms: Array<[number, string]>): string {
+function sum(terms: Terms): string {
   if (terms.length === 0) return "0 zero";
   const parts = terms.map(([c, v], i) => {
-    const sign = c < 0 ? "-" : i === 0 ? "" : "+";
     const abs = Math.abs(c);
     const text = abs === 1 ? v : `${num(abs)} ${v}`;
-    return i === 0 ? `${sign}${sign ? " " : ""}${text}` : `${sign} ${text}`;
+    if (i === 0) return c < 0 ? `- ${text}` : text;
+    return `${c < 0 ? "-" : "+"} ${text}`;
   });
   const lines: string[] = [];
   for (let i = 0; i < parts.length; i += 8) lines.push(parts.slice(i, i + 8).join(" "));
@@ -68,49 +75,64 @@ export interface LpModel {
 export function buildLpModel(problem: Problem, options: BuildOptions = {}): LpModel {
   const { people, shifts, rules } = problem;
   const on = (part: ModelPart) => options.parts?.[part] !== false;
+  const minEmpty = options.mode === "minEmpty";
+  const full = !minEmpty;
+  const fixedEmpty = full ? Math.max(0, options.fixedEmpty ?? 0) : 0;
+  const withSlack = minEmpty || fixedEmpty > 0;
   const hours = shifts.map(shiftHours);
 
   // Which person may be put on which shift at all (skill and availability).
   const eligible: number[][] = people.map((person) =>
     shifts
       .map((s, si) => ({ s, si }))
-      .filter(({ s }) => !(on("skill") && s.skill && !person.skills.includes(s.skill)))
-      .filter(({ s }) => !(on("availability") && person.unavailableDays.includes(s.day)))
+      .filter(({ s }) => {
+        if (on("skill") && on("availability")) return canWork(person, s);
+        if (on("skill") && s.skill && !person.skills.includes(s.skill)) return false;
+        if (on("availability") && person.unavailableDays.includes(s.day)) return false;
+        return true;
+      })
       .map(({ si }) => si),
   );
 
-  const objective: Array<[number, string]> = [];
+  const objective: Terms = [];
   const rows: string[] = [];
   const binaries: string[] = [];
   const bounds: string[] = [];
   const generals: string[] = [];
   let usesZero = false;
-  const row = (name: string, terms: Array<[number, string]>, sense: string, rhs: number) => {
+  const row = (name: string, terms: Terms, sense: string, rhs: number) => {
     if (terms.length === 0) usesZero = true;
     rows.push(` ${name}: ${sum(terms)} ${sense} ${num(rhs)}`);
   };
 
-  people.forEach((_, p) => {
+  people.forEach((person, p) => {
     for (const s of eligible[p]) {
       binaries.push(xName(p, s));
-      objective.push([WEIGHTS.hour * hours[s], xName(p, s)]);
+      // A shift on a day the person wished to have free costs a little.
+      if (full && person.preferredDaysOff?.includes(shifts[s].day)) objective.push([WEIGHTS.preference, xName(p, s)]);
     }
   });
 
-  // Demand: every shift gets enough people.
+  // Demand: every shift gets exactly the number of people it needs, minus its
+  // empty places. (Exactly, not "at least": extra people on a full shift help nobody.)
+  const slackTerms: Terms = [];
   shifts.forEach((shift, s) => {
-    const terms: Array<[number, string]> = [];
+    const terms: Terms = [];
     people.forEach((_, p) => {
       if (eligible[p].includes(s)) terms.push([1, xName(p, s)]);
     });
-    if (options.relaxed) {
+    if (withSlack) {
       terms.push([1, uName(s)]);
       bounds.push(` 0 <= ${uName(s)} <= ${shift.required}`);
       generals.push(uName(s));
-      objective.push([WEIGHTS.shortage, uName(s)]);
+      slackTerms.push([1, uName(s)]);
     }
-    row(`demand_${s}`, terms, ">=", shift.required);
+    row(`demand_${s}`, terms, "=", shift.required);
   });
+  // Stage 1 minimizes the empty places. Stage 2 keeps their number fixed, so
+  // the 5 percent gap of stage 2 can never cost an extra empty place.
+  if (minEmpty) objective.push(...slackTerms);
+  if (full && fixedEmpty > 0) row("empty_total", slackTerms, "=", fixedEmpty);
 
   // Day helpers are needed for "days in a row" and "days off".
   const useInRow = on("daysInRow") && rules.maxDaysInRow !== null && rules.maxDaysInRow < DAYS_IN_PERIOD;
@@ -125,6 +147,16 @@ export function buildLpModel(problem: Problem, options: BuildOptions = {}): LpMo
       row(`week_${p}`, mine.map((s) => [hours[s], xName(p, s)]), "<=", person.maxHoursPerWeek);
     }
 
+    // Overtime: hours above the target cost a little.
+    const target = targetOf(person);
+    const total = mine.reduce((t, s) => t + hours[s], 0);
+    if (full && total > target && mine.length > 0) {
+      const o = `o_${p}`;
+      row(`over_${p}`, [...mine.map((s): [number, string] => [hours[s], xName(p, s)]), [-1, o]], "<=", target);
+      bounds.push(` ${o} >= 0`);
+      objective.push([WEIGHTS.overtime, o]);
+    }
+
     for (let d = 0; d < DAYS_IN_PERIOD; d++) {
       const today = mine.filter((s) => shifts[s].day === d);
       if (today.length === 0) {
@@ -133,8 +165,8 @@ export function buildLpModel(problem: Problem, options: BuildOptions = {}): LpMo
       }
       // Max hours on one day.
       if (on("maxHoursDay") && rules.maxHoursPerDay !== null) {
-        const total = today.reduce((t, s) => t + hours[s], 0);
-        if (total > rules.maxHoursPerDay) {
+        const dayTotal = today.reduce((t, s) => t + hours[s], 0);
+        if (dayTotal > rules.maxHoursPerDay) {
           row(`day_${p}_${d}`, today.map((s) => [hours[s], xName(p, s)]), "<=", rules.maxHoursPerDay);
         }
       }
@@ -161,7 +193,7 @@ export function buildLpModel(problem: Problem, options: BuildOptions = {}): LpMo
     if (useInRow && rules.maxDaysInRow !== null) {
       const n = rules.maxDaysInRow;
       for (let start = 0; start + n < DAYS_IN_PERIOD; start++) {
-        const terms: Array<[number, string]> = [];
+        const terms: Terms = [];
         for (let d = start; d <= start + n; d++) terms.push([1, wName(p, d)]);
         row(`row_${p}_${start}`, terms, "<=", n);
       }
@@ -169,7 +201,7 @@ export function buildLpModel(problem: Problem, options: BuildOptions = {}): LpMo
 
     // Days off: at most 7 minus N worked days.
     if (useDaysOff && rules.minDaysOff !== null) {
-      const terms: Array<[number, string]> = [];
+      const terms: Terms = [];
       for (let d = 0; d < DAYS_IN_PERIOD; d++) terms.push([1, wName(p, d)]);
       row(`off_${p}`, terms, "<=", DAYS_IN_PERIOD - rules.minDaysOff);
     }
@@ -186,6 +218,41 @@ export function buildLpModel(problem: Problem, options: BuildOptions = {}): LpMo
       }
     }
   });
+
+  // Fairness. For each person a "share" is a sum over their shifts, scaled by
+  // their target hours. Every share must lie between the "min" and "max"
+  // variables, and the gap between them costs money.
+  const weight = Math.max(0, rules.fairnessWeight);
+  if (full && weight > 0) {
+    const groups = fairnessGroups(problem);
+    const target = people.map(targetOf);
+    const spread = (
+      key: string,
+      members: Set<string>,
+      amount: (s: number) => number,
+      scale: number,
+      cost: number,
+    ) => {
+      const list = people.map((person, p) => ({ person, p })).filter(({ person }) => members.has(person.id));
+      if (list.length < 2) return;
+      const hi = `${key}max`;
+      const lo = `${key}min`;
+      for (const { p } of list) {
+        const terms: Terms = eligible[p]
+          .filter((s) => amount(s) !== 0)
+          .map((s): [number, string] => [(scale * amount(s)) / target[p], xName(p, s)]);
+        row(`${key}hi_${p}`, [...terms, [-1, hi]], "<=", 0);
+        row(`${key}lo_${p}`, [...terms, [-1, lo]], ">=", 0);
+      }
+      bounds.push(` ${hi} >= 0`, ` ${lo} >= 0`);
+      objective.push([weight * cost, hi], [-weight * cost, lo]);
+    };
+    // Hours as a percent of the person's target hours.
+    spread("h", groups.hours, (s) => hours[s], 100, WEIGHTS.fairHours);
+    // Night and weekend shifts per full time week.
+    spread("n", groups.nights, (s) => (isNightShift(shifts[s]) ? 1 : 0), FULL_TIME_HOURS, WEIGHTS.fairNights);
+    spread("e", groups.weekends, (s) => (isWeekendShift(shifts[s]) ? 1 : 0), FULL_TIME_HOURS, WEIGHTS.fairWeekends);
+  }
 
   if (objective.length === 0) usesZero = true;
   if (usesZero) bounds.push(" zero = 0");

@@ -3,7 +3,7 @@
 import type { Problem, Solution } from "../model/types";
 import type { FromWorker, ToWorker } from "./messages";
 
-export type Stage = "loading" | "strict" | "relaxed";
+export type Stage = "loading" | "empty" | "fairness";
 
 export class SolverClient {
   private worker: Worker | null = null;

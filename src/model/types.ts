@@ -24,6 +24,12 @@ export interface Person {
   skills: string[];
   /** Most hours this person may work in the week. */
   maxHoursPerWeek: number;
+  /**
+   * Hours this person would normally work (for example their contract).
+   * Fairness compares hours worked against this number. If it is missing,
+   * the weekly maximum is used. Hours above it count as overtime.
+   */
+  targetHours?: number;
   /** Days (0 to 6) this person cannot work at all. */
   unavailableDays: number[];
   /** Days (0 to 6) this person would like to have free. A wish, not a rule. */
@@ -68,17 +74,28 @@ export interface Problem {
 /** For each shift id, the ids of the people who work it. */
 export type Roster = Record<string, string[]>;
 
-export type SolveStatus =
-  | "optimal" // best possible plan under all rules
-  | "time-limit" // stopped at the time limit, plan is good but may not be the best
-  | "relaxed" // rules could not all be met, this plan leaves some places empty
-  | "failed"; // nothing usable was found
+/**
+ * How good the plan is, after stage 2 (fairness and wishes):
+ * "optimal": proven best possible.
+ * "within-gap": proven to be at most `gap` worse than the best possible plan.
+ * "time-limit": the time limit stopped the solver, `gap` says how far it may be from the best.
+ * "failed": no plan was found.
+ */
+export type Quality = "optimal" | "within-gap" | "time-limit" | "failed";
 
 export interface Solution {
-  status: SolveStatus;
+  quality: Quality;
+  /** Relative gap the solver reports for stage 2, for example 0.024 for 2.4 percent. */
+  gap: number | null;
+  /** Number of empty places in the plan (0 if every shift is full). */
+  emptyPlaces: number;
+  /** True if stage 1 proved that fewer empty places are not possible. */
+  emptyProven: boolean;
   roster: Roster;
-  /** Empty places per shift id, only filled for a relaxed plan. */
+  /** Empty places per shift id. */
   shortages: Record<string, number>;
   objective: number | null;
   solveMs: number;
+  stage1Ms: number;
+  stage2Ms: number;
 }
