@@ -19,6 +19,8 @@ export interface SolveOptions {
   /** Stop the solver after this many seconds and keep the best plan so far. */
   timeLimitSeconds?: number;
   parts?: BuildOptions["parts"];
+  /** Called when a solve step starts, so the page can show progress. */
+  onStage?: (stage: "strict" | "relaxed") => void;
 }
 
 export const DEFAULT_TIME_LIMIT_SECONDS = 20;
@@ -36,6 +38,7 @@ export function solveProblem(highs: HighsLike, problem: Problem, options: SolveO
   const elapsed = () => (performance.now() - started) / 1000;
 
   const run = (relaxed: boolean) => {
+    options.onStage?.(relaxed ? "relaxed" : "strict");
     const model = buildLpModel(problem, { relaxed, parts: options.parts });
     const result = highs.solve(model.lp, {
       output_flag: false,
