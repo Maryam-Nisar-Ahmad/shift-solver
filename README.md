@@ -4,7 +4,7 @@ Build a fair work roster in your browser with a real optimizer.
 
 **Live demo:** https://maryam-nisar-ahmad.github.io/shift-solver/
 
-![Shift Solver: a roster grid filling in, stat cards and key findings](docs/screenshot.png)
+![The start of the page: a colorful roster grid filling in, a "Try the cafe" button, stat cards and key findings](docs/screenshot.png)
 
 ## What it does
 
@@ -20,6 +20,12 @@ On this page you enter your team and your rules, press **Solve**, and an optimiz
 - Download the roster as CSV, or copy a share link that holds your whole input.
 
 Everything runs in the browser. Nothing is sent to a server.
+
+You go through three clear steps: pick a team, change the team and rules if you like, then press **Solve my roster**. The result opens in tabs: Result, Compare, Why not 100 percent?, How it works, and Limits.
+
+![The result for the hospital ward: a green "Every shift is full" banner and the weekly roster, with early (sun), late (sunset) and night (moon) shifts in their own colors](docs/screenshot-result.png)
+
+Each shift kind has its own color and icon: early shifts are amber with a sun, late shifts are pink with a sunset, night shifts are violet with a moon and stripes. Every cell also shows a short name and the start time, so the colors are never the only signal. There is a light and a dark mode, and the page works on a phone.
 
 ## What is an optimizer?
 
@@ -100,7 +106,7 @@ npx vite preview   # serve the built site at http://localhost:4173/shift-solver/
 npm run bench      # measure everything again and rewrite src/data/benchmark.json (about 8 minutes)
 ```
 
-Optional check of the built site in headless Microsoft Edge (desktop and phone width, light and dark mode, contrast, no console errors, the solver really solves, reduced motion). It also makes `docs/screenshot.png`. You need Python 3.10 or newer and Edge installed:
+Optional check of the built site in headless Microsoft Edge (desktop and phone width, light and dark mode, contrast in every tab, touch targets of at least 44 px on a phone, no console errors, the solver really solves, tabs work with the keyboard, reduced motion). It also makes `docs/screenshot.png` and `docs/screenshot-result.png`. You need Python 3.10 or newer and Edge installed:
 
 ```
 python -m venv .venv
