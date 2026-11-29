@@ -86,7 +86,17 @@ const presets = PRESETS.map((preset) => {
   return {
     id: preset.id,
     ...row,
-    explanations: report.explanations.map((e) => ({ shiftId: e.shiftId, missing: e.missing, sentences: e.sentences })),
+    explanations: report.explanations.map((e) => ({
+      shiftId: e.shiftId,
+      label: e.label,
+      missing: e.missing,
+      skill: e.skill,
+      withSkill: e.withSkill,
+      notAvailable: e.notAvailable,
+      onShift: e.onShift,
+      blocked: e.blocked.map((b) => ({ rule: b.rule, people: b.people })),
+      sentences: e.sentences,
+    })),
     suggestions: report.suggestions.map((s) => ({ label: s.label, emptyBefore: s.emptyBefore, emptyAfter: s.emptyAfter })),
     ideasChecked: report.ideasChecked,
   };
