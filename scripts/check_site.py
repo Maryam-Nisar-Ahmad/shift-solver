@@ -16,7 +16,9 @@ It checks, at desktop (1280 px) and phone (390 px) width, in light and dark mode
 - the Solve button really solves an example and every rule check passes
 - the share link and the infeasible example work
 - with reduced motion, the hero shows its final state and nothing is hidden
-It also saves docs/screenshot.png (kept under 100 KB).
+- the tabs work with arrow keys, the roster tooltip, the theme toggle and
+  Cancel work, and at phone width every touch target is at least 44 px
+It also saves docs/screenshot.png and docs/screenshot-result.png (each under 100 KB).
 """
 
 from __future__ import annotations
@@ -131,6 +133,50 @@ def scroll_through(page) -> None:
     page.wait_for_timeout(800)
 
 
+TABS = ["tab-result", "tab-compare", "tab-why", "tab-how", "tab-limits"]
+
+# Interactive elements smaller than 44 by 44 px at phone width. Plain text
+# links inside sentences are exempt (the WCAG "inline" exception).
+TOUCH_JS = r"""
+() => {
+  const small = [];
+  const sel = 'button, a.btn, a.brand, [role="tab"], input, select, summary, [tabindex="0"]';
+  for (const el of document.querySelectorAll(sel)) {
+    if (el.closest('[hidden]')) continue;
+    const st = getComputedStyle(el);
+    if (st.display === 'none' || st.visibility === 'hidden') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    if (el.matches('[role="tabpanel"], .roster-scroll')) continue; // large scroll areas
+    if (r.width < 44 || r.height < 44) {
+      small.push((el.id ? '#' + el.id : el.tagName.toLowerCase() + '.' + [...el.classList].join('.')) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+    }
+  }
+  return small;
+}
+"""
+
+
+def open_everything(page) -> None:
+    """Open the two editors so their content is checked too."""
+    page.evaluate("document.querySelectorAll('details.editor').forEach(d => d.open = true)")
+
+
+def contrast_all_tabs(page, name: str, problems: list[str]) -> int:
+    """Check text contrast in every tab panel, not only the one that is open."""
+    total = 0
+    for tab in TABS:
+        page.click(f"#{tab}")
+        scroll_through(page)
+        page.wait_for_timeout(1200)  # let pop-in animations end
+        result = page.evaluate(CONTRAST_JS, True)
+        total += result["checked"]
+        for b in result["bad"][:10]:
+            problems.append(f"{name} ({tab}): low contrast {b['ratio']} on \"{b['text']}\" {b.get('why', '')}")
+    page.click("#tab-result")
+    return total
+
+
 def check_page(browser, width: int, scheme: str, problems: list[str]) -> None:
     name = f"{width}px {scheme}"
     context = browser.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme)
@@ -165,43 +211,85 @@ def check_page(browser, width: int, scheme: str, problems: list[str]) -> None:
         problems.append(f"{name}: rule check shows {checks} failed and {passed} passed")
     if not wasm_ok:
         problems.append(f"{name}: the solver .wasm did not load from /shift-solver/assets/")
-
     if page.is_visible("#cancel"):
         problems.append(f"{name}: the Cancel button is still shown after solving")
-    # The comparison toggle draws the bars.
+
+    # The Compare tab draws the bars for this roster.
+    page.click("#tab-compare")
     page.check("#compare-toggle")
     page.wait_for_selector("#compare-bars")
+    badge = page.text_content("#score-badge") or ""
+    if "wins" not in badge:
+        problems.append(f"{name}: the score badge is missing: {badge!r}")
+    page.click("#tab-result")
 
+    # A roster cell shows its tooltip on hover.
+    page.hover("#result-body .cell")
+    page.wait_for_selector("#roster-tooltip", state="visible")
+    tip = page.text_content("#roster-tooltip") or ""
+    if "hours" not in tip:
+        problems.append(f"{name}: the roster tooltip has no hours: {tip!r}")
+    page.mouse.move(0, 0)
+
+    # Keyboard: arrow keys move between tabs.
+    page.focus("#tab-result")
+    page.keyboard.press("ArrowRight")
+    if page.get_attribute("#tab-compare", "aria-selected") != "true" or page.evaluate("document.activeElement.id") != "tab-compare":
+        problems.append(f"{name}: arrow keys do not move between tabs")
+    page.keyboard.press("Home")
+    if page.get_attribute("#tab-result", "aria-selected") != "true":
+        problems.append(f"{name}: Home key does not go to the first tab")
+
+    open_everything(page)
     scroll_through(page)
     overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     if overflow > 0:
         problems.append(f"{name}: page scrolls sideways by {overflow} px")
-    result = page.evaluate(CONTRAST_JS, True)
-    for b in result["bad"][:15]:
-        problems.append(f"{name}: low contrast {b['ratio']} on \"{b['text']}\" {b.get('why', '')}")
-    print(f"  {name}: solved ({status.strip()[:70]}...), {passed} rules passed, contrast checked on {result['checked']} texts")
+    checked = contrast_all_tabs(page, name, problems)
+    print(f"  {name}: solved ({status.strip()[:60]}...), {passed} rules passed, contrast checked on {checked} texts in 5 tabs")
+
+    if width == 390:
+        for tab in TABS:
+            page.click(f"#{tab}")
+            small = page.evaluate(TOUCH_JS)
+            for s in small[:10]:
+                problems.append(f"{name} ({tab}): touch target smaller than 44 px: {s}")
+        page.click("#tab-result")
+        print(f"  {name}: touch targets checked in 5 tabs")
 
     if width == 1280 and scheme == "light":
+        # The theme toggle switches to dark and back.
+        page.click("#theme-toggle")
+        theme = page.evaluate("document.documentElement.dataset.theme")
+        bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
+        page.click("#theme-toggle")
+        if theme != "dark" or bg == page.evaluate("getComputedStyle(document.body).backgroundColor"):
+            problems.append(f"{name}: the theme toggle did not switch to dark ({theme}, {bg})")
+        else:
+            print("  theme toggle: switches to dark and back")
+
         # Cancel stops the worker and keeps the old roster.
         before = page.text_content("#status-card")
         page.click("button[data-preset='ward']")
         page.click("#solve")
         page.wait_for_selector("#cancel", state="visible")
+        page.wait_for_selector("#shimmer", state="visible")
         page.wait_for_timeout(700)
         page.click("#cancel")
         page.wait_for_function("document.querySelector('#solve-line').textContent.startsWith('Cancelled')")
         kept = page.text_content("#status-card")
-        if kept != before or page.is_visible("#cancel") or page.is_disabled("#solve"):
-            problems.append(f"{name}: Cancel did not keep the old roster or did not reset the buttons")
+        if kept != before or page.is_visible("#cancel") or page.is_disabled("#solve") or page.is_visible("#shimmer"):
+            problems.append(f"{name}: Cancel did not keep the old roster or did not reset the solve bar")
         else:
-            print("  cancel: solver stopped, old roster kept")
+            print("  cancel: solver stopped, old roster kept, solve bar reset")
         # After a cancel a new solve still works (a fresh worker starts).
         page.click("button[data-preset='cafe']")
         page.click("#solve")
         page.wait_for_function("document.querySelector('#solve-line').textContent.startsWith('Done')", timeout=60000)
 
         # Bad input gives a clear message and no solve.
-        field = page.locator("#people-table tbody tr").first.locator("input[type=number]").first
+        open_everything(page)
+        field = page.locator("#people-list .person-card").first.locator("input[type=number]").first
         field.fill("-5")
         field.dispatch_event("change")
         page.click("#solve")
@@ -211,32 +299,35 @@ def check_page(browser, width: int, scheme: str, problems: list[str]) -> None:
         else:
             print("  bad input: clear error shown, nothing solved")
 
-        # The infeasible example shows the explanation and checked suggestions.
+        # The infeasible example explains itself and offers checked suggestions.
         page.click("button[data-preset='ward-short']")
         page.click("#solve")
-        page.wait_for_selector("#why", timeout=90000)
-        why = page.text_content("#why") or ""
-        if "short by" not in why or "Apply and solve again" not in why:
-            problems.append(f"{name}: the short ward did not explain itself: {why[:160]}")
+        page.wait_for_function("document.querySelector('#solve-line').textContent.startsWith('Done')", timeout=90000)
+        head = page.text_content("#status-card") or ""
+        page.click("#tab-why")
+        why = page.text_content("#panel-why") or ""
+        if "could not be filled" not in head or "short by" not in why or "Apply and solve again" not in why:
+            problems.append(f"{name}: the short ward did not explain itself: {head[:80]} / {why[:120]}")
         else:
-            print("  short ward: explanation and suggestions shown")
-        page.wait_for_timeout(1500)  # let the roster cells finish their short pop-in
-        result = page.evaluate(CONTRAST_JS, True)
-        for b in result["bad"][:10]:
-            problems.append(f"{name} (short ward): low contrast {b['ratio']} on \"{b['text']}\"")
+            print("  short ward: amber banner, explanation and suggestions shown")
+        page.click("#tab-result")
+        if page.locator("#result-body .cell.empty").count() == 0:
+            problems.append(f"{name}: empty places are not shown in the roster")
+        checked = contrast_all_tabs(page, f"{name} short ward", problems)
 
-        # The share link loads the same team again.
+        # The share link loads the same team again, and a toast says so.
         page.click("#share")
         page.wait_for_function("location.hash.startsWith('#z.') || location.hash.startsWith('#j.')")
+        page.wait_for_selector("#toast")
         link = page.url
         page2 = context.new_page()
         page2.goto(link)
-        page2.wait_for_selector("#people-table tbody tr")
-        rows = page2.locator("#people-table tbody tr").count()
+        page2.wait_for_selector("#people-list .person-card", state="attached")
+        rows = page2.locator("#people-list .person-card").count()
         if rows != 12:
             problems.append(f"{name}: the share link loaded {rows} people, expected 12")
         else:
-            print("  share link: loads the same team")
+            print("  share link: loads the same team, toast shown")
         page2.close()
 
     if messages:
@@ -261,13 +352,14 @@ def check_reduced_motion(browser, problems: list[str]) -> None:
             animated: cells.filter(c => getComputedStyle(c).animationName !== 'none').length,
             hiddenSections: reveal.filter(r => getComputedStyle(r).opacity !== '1').length,
             pauseShown: getComputedStyle(document.querySelector('#hero-pause')).display !== 'none',
+            people: document.querySelector('#stat-people .value span').textContent,
           };
         }"""
     )
-    if state["hiddenCells"] or state["animated"] or state["hiddenSections"] or state["pauseShown"]:
+    if state["hiddenCells"] or state["animated"] or state["hiddenSections"] or state["pauseShown"] or state["people"] != "6":
         problems.append(f"reduced motion: final state not shown: {state}")
     else:
-        print(f"  reduced motion: {state['cells']} hero cells shown filled, no animation, all sections visible")
+        print(f"  reduced motion: {state['cells']} hero cells shown filled, no animation, numbers final, all sections visible")
     for scheme in ("light", "dark"):
         page.emulate_media(color_scheme=scheme)
         scroll_through(page)
@@ -277,10 +369,29 @@ def check_reduced_motion(browser, problems: list[str]) -> None:
         print(f"  reduced motion {scheme}: contrast checked on {result['checked']} texts, hero included")
     page.click("#solve")
     page.wait_for_selector("#status-card", timeout=60000)
-    popped = page.evaluate("[...document.querySelectorAll('.chip')].filter(c => getComputedStyle(c).opacity !== '1').length")
-    if popped:
-        problems.append(f"reduced motion: {popped} roster cells are not fully shown")
+    state = page.evaluate(
+        """() => ({
+          hidden: [...document.querySelectorAll('#result-body .cell')].filter(c => getComputedStyle(c).opacity !== '1').length,
+          shimmer: getComputedStyle(document.querySelector('#shimmer')).animationName,
+          bars: [...document.querySelectorAll('#result-body .fill')].filter(f => f.style.width === '0%').length,
+        })"""
+    )
+    if state["hidden"] or state["bars"]:
+        problems.append(f"reduced motion: roster not in its final state: {state}")
+    else:
+        print("  reduced motion: roster cells and hour bars shown in their final state")
     context.close()
+
+
+def save_small_png(png: bytes, out: Path) -> None:
+    image = Image.open(io.BytesIO(png)).convert("RGB")
+    out.parent.mkdir(exist_ok=True)
+    for colors in (128, 96, 64, 48, 32):
+        small = image.quantize(colors=colors, method=Image.Quantize.MEDIANCUT)
+        small.save(out, optimize=True)
+        if out.stat().st_size < 100_000:
+            break
+    print(f"  screenshot: {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)")
 
 
 def screenshot(browser) -> None:
@@ -288,17 +399,16 @@ def screenshot(browser) -> None:
     page = context.new_page()
     page.goto(URL)
     page.wait_for_selector("#findings li")
-    png = page.screenshot()
+    save_small_png(page.screenshot(), ROOT / "docs" / "screenshot.png")
+    # The result: the ward, solved, roster in view.
+    page.click("button[data-preset='ward']")
+    page.click("#solve")
+    page.wait_for_function("document.querySelector('#solve-line').textContent.startsWith('Done')", timeout=90000)
+    page.evaluate("document.querySelector('#tabs').scrollIntoView({block: 'start'})")
+    page.evaluate("window.scrollBy(0, -72)")
+    page.wait_for_timeout(300)
+    save_small_png(page.screenshot(), ROOT / "docs" / "screenshot-result.png")
     context.close()
-    image = Image.open(io.BytesIO(png)).convert("RGB")
-    out = ROOT / "docs" / "screenshot.png"
-    out.parent.mkdir(exist_ok=True)
-    for colors in (128, 64, 32):
-        small = image.quantize(colors=colors, method=Image.Quantize.MEDIANCUT)
-        small.save(out, optimize=True)
-        if out.stat().st_size < 100_000:
-            break
-    print(f"  screenshot: {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)")
 
 
 def main() -> int:
