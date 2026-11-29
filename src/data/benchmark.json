@@ -1,0 +1,1511 @@
+{
+  "measuredOn": "2026-11-29",
+  "machine": "Node.js v22.16.0, Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz",
+  "timeLimitSeconds": 20,
+  "gapPercent": 5,
+  "presets": [
+    {
+      "id": "cafe",
+      "title": "Corner cafe",
+      "people": 6,
+      "shifts": 23,
+      "places": 23,
+      "quality": "within-gap",
+      "gapPercent": 4.82,
+      "emptyProven": true,
+      "solveMs": 1664,
+      "stage1Ms": 383,
+      "stage2Ms": 1247,
+      "greedyMs": 46.6,
+      "checks": 285,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 25,
+        "nightSpread": 0,
+        "weekendSpread": 1.33,
+        "fairnessCost": 191.7
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 25,
+        "nightSpread": 0,
+        "weekendSpread": 1.33,
+        "fairnessCost": 191.7
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "tie"
+      },
+      "overall": "tie",
+      "explanations": [],
+      "suggestions": [],
+      "ideasChecked": 0
+    },
+    {
+      "id": "ward",
+      "title": "Hospital ward",
+      "people": 12,
+      "shifts": 35,
+      "places": 47,
+      "quality": "within-gap",
+      "gapPercent": 5,
+      "emptyProven": true,
+      "solveMs": 5770,
+      "stage1Ms": 60,
+      "stage2Ms": 5688,
+      "greedyMs": 58.2,
+      "checks": 555,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 1,
+        "weekendSpread": 1,
+        "fairnessCost": 200
+      },
+      "greedy": {
+        "emptyPlaces": 1,
+        "hourSpread": 40,
+        "nightSpread": 1,
+        "weekendSpread": 2,
+        "fairnessCost": 350
+      },
+      "byMetric": {
+        "emptyPlaces": "win",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win",
+      "explanations": [],
+      "suggestions": [],
+      "ideasChecked": 0
+    },
+    {
+      "id": "ward-short",
+      "title": "Ward with too few night nurses",
+      "people": 12,
+      "shifts": 35,
+      "places": 47,
+      "quality": "within-gap",
+      "gapPercent": 0.79,
+      "emptyProven": true,
+      "solveMs": 691,
+      "stage1Ms": 74,
+      "stage2Ms": 591,
+      "greedyMs": 62.1,
+      "checks": 562,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 3,
+        "hourSpread": 0,
+        "nightSpread": 0,
+        "weekendSpread": 0.67,
+        "fairnessCost": 33.3
+      },
+      "greedy": {
+        "emptyPlaces": 3,
+        "hourSpread": 0,
+        "nightSpread": 1,
+        "weekendSpread": 2,
+        "fairnessCost": 150
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "win",
+        "weekendSpread": "win"
+      },
+      "overall": "win",
+      "explanations": [
+        {
+          "shiftId": "early-lead-sat",
+          "missing": 1,
+          "sentences": [
+            "Saturday Early lead (06:00 to 14:00) is short by 1 of 1 person.",
+            "Only 5 people have the \"lead\" skill.",
+            "Frank and Kim already work another shift that day.",
+            "Anna, Chiara and Elif would go over their weekly hours."
+          ]
+        },
+        {
+          "shiftId": "night-sat",
+          "missing": 1,
+          "sentences": [
+            "Saturday Night (22:00 to 06:00) is short by 1 of 2 people.",
+            "Only 5 people have the \"night\" skill.",
+            "Bilal, David and Hamid are not available on Saturday.",
+            "1 person already works this shift.",
+            "Anna would go over their weekly hours."
+          ]
+        },
+        {
+          "shiftId": "night-sun",
+          "missing": 1,
+          "sentences": [
+            "Sunday Night (22:00 to 06:00) is short by 1 of 2 people.",
+            "Only 5 people have the \"night\" skill.",
+            "Bilal, David and Hamid are not available on Sunday.",
+            "1 person already works this shift.",
+            "Frank would go over their weekly hours."
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "label": "Let Elif work up to 40 hours this week instead of 32",
+          "emptyBefore": 3,
+          "emptyAfter": 2
+        },
+        {
+          "label": "Ask David to work on Saturday",
+          "emptyBefore": 3,
+          "emptyAfter": 2
+        },
+        {
+          "label": "Ask Hamid to work on Saturday",
+          "emptyBefore": 3,
+          "emptyAfter": 2
+        }
+      ],
+      "ideasChecked": 7
+    },
+    {
+      "id": "callcenter",
+      "title": "Call center",
+      "people": 20,
+      "shifts": 28,
+      "places": 89,
+      "quality": "within-gap",
+      "gapPercent": 3.95,
+      "emptyProven": true,
+      "solveMs": 3588,
+      "stage1Ms": 206,
+      "stage2Ms": 3345,
+      "greedyMs": 186.1,
+      "checks": 981,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 15,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 175
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 30,
+        "nightSpread": 0,
+        "weekendSpread": 2.67,
+        "fairnessCost": 283.3
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win",
+      "explanations": [],
+      "suggestions": [],
+      "ideasChecked": 0
+    }
+  ],
+  "random": [
+    {
+      "seed": 1,
+      "title": "Random team 1",
+      "people": 6,
+      "shifts": 28,
+      "places": 28,
+      "quality": "optimal",
+      "gapPercent": 0,
+      "emptyProven": true,
+      "solveMs": 142,
+      "stage1Ms": 30,
+      "stage2Ms": 103,
+      "greedyMs": 14.8,
+      "checks": 308,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 4,
+        "hourSpread": 0,
+        "nightSpread": 0,
+        "weekendSpread": 0.33,
+        "fairnessCost": 16.7
+      },
+      "greedy": {
+        "emptyPlaces": 4,
+        "hourSpread": 0,
+        "nightSpread": 1,
+        "weekendSpread": 2,
+        "fairnessCost": 150
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "win",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 2,
+      "title": "Random team 2",
+      "people": 8,
+      "shifts": 28,
+      "places": 28,
+      "quality": "within-gap",
+      "gapPercent": 4.9,
+      "emptyProven": true,
+      "solveMs": 3491,
+      "stage1Ms": 28,
+      "stage2Ms": 3453,
+      "greedyMs": 27.6,
+      "checks": 331,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 3,
+        "hourSpread": 20,
+        "nightSpread": 0.67,
+        "weekendSpread": 1,
+        "fairnessCost": 183.3
+      },
+      "greedy": {
+        "emptyPlaces": 4,
+        "hourSpread": 20,
+        "nightSpread": 4,
+        "weekendSpread": 2.67,
+        "fairnessCost": 433.3
+      },
+      "byMetric": {
+        "emptyPlaces": "win",
+        "hourSpread": "tie",
+        "nightSpread": "win",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 3,
+      "title": "Random team 3",
+      "people": 10,
+      "shifts": 28,
+      "places": 37,
+      "quality": "within-gap",
+      "gapPercent": 4.95,
+      "emptyProven": true,
+      "solveMs": 1761,
+      "stage1Ms": 47,
+      "stage2Ms": 1695,
+      "greedyMs": 29.9,
+      "checks": 412,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 3,
+        "hourSpread": 40,
+        "nightSpread": 0,
+        "weekendSpread": 1.25,
+        "fairnessCost": 262.5
+      },
+      "greedy": {
+        "emptyPlaces": 3,
+        "hourSpread": 40,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 300
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 4,
+      "title": "Random team 4",
+      "people": 12,
+      "shifts": 28,
+      "places": 42,
+      "quality": "within-gap",
+      "gapPercent": 4.94,
+      "emptyProven": true,
+      "solveMs": 2780,
+      "stage1Ms": 31,
+      "stage2Ms": 2734,
+      "greedyMs": 37.9,
+      "checks": 462,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 4,
+        "hourSpread": 40,
+        "nightSpread": 0,
+        "weekendSpread": 1,
+        "fairnessCost": 250
+      },
+      "greedy": {
+        "emptyPlaces": 4,
+        "hourSpread": 40,
+        "nightSpread": 0,
+        "weekendSpread": 1.67,
+        "fairnessCost": 283.3
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 5,
+      "title": "Random team 5",
+      "people": 14,
+      "shifts": 21,
+      "places": 46,
+      "quality": "time-limit",
+      "gapPercent": 56.2,
+      "emptyProven": true,
+      "solveMs": 20093,
+      "stage1Ms": 46,
+      "stage2Ms": 20030,
+      "greedyMs": 31,
+      "checks": 530,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0,
+        "weekendSpread": 1.33,
+        "fairnessCost": 166.7
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0,
+        "weekendSpread": 1.33,
+        "fairnessCost": 166.7
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "tie"
+      },
+      "overall": "tie"
+    },
+    {
+      "seed": 6,
+      "title": "Random team 6",
+      "people": 16,
+      "shifts": 21,
+      "places": 42,
+      "quality": "time-limit",
+      "gapPercent": 22.03,
+      "emptyProven": true,
+      "solveMs": 20084,
+      "stage1Ms": 41,
+      "stage2Ms": 20032,
+      "greedyMs": 36.9,
+      "checks": 512,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 21.7,
+        "nightSpread": 0,
+        "weekendSpread": 1.25,
+        "fairnessCost": 170.8
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 21.7,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 208.3
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 7,
+      "title": "Random team 7",
+      "people": 6,
+      "shifts": 21,
+      "places": 21,
+      "quality": "time-limit",
+      "gapPercent": 11.55,
+      "emptyProven": true,
+      "solveMs": 20035,
+      "stage1Ms": 19,
+      "stage2Ms": 20010,
+      "greedyMs": 10.3,
+      "checks": 261,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 25,
+        "nightSpread": 0,
+        "weekendSpread": 0.67,
+        "fairnessCost": 158.3
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 25,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 225
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 8,
+      "title": "Random team 8",
+      "people": 8,
+      "shifts": 21,
+      "places": 26,
+      "quality": "within-gap",
+      "gapPercent": 1.85,
+      "emptyProven": true,
+      "solveMs": 619,
+      "stage1Ms": 50,
+      "stage2Ms": 562,
+      "greedyMs": 14.6,
+      "checks": 320,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 10,
+        "nightSpread": 0,
+        "weekendSpread": 1.25,
+        "fairnessCost": 112.5
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0,
+        "weekendSpread": 2.67,
+        "fairnessCost": 233.3
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 9,
+      "title": "Random team 9",
+      "people": 10,
+      "shifts": 28,
+      "places": 36,
+      "quality": "time-limit",
+      "gapPercent": 19.75,
+      "emptyProven": true,
+      "solveMs": 20077,
+      "stage1Ms": 41,
+      "stage2Ms": 20022,
+      "greedyMs": 20.4,
+      "checks": 421,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 1,
+        "hourSpread": 10,
+        "nightSpread": 0,
+        "weekendSpread": 1.25,
+        "fairnessCost": 112.5
+      },
+      "greedy": {
+        "emptyPlaces": 1,
+        "hourSpread": 30,
+        "nightSpread": 0,
+        "weekendSpread": 1.25,
+        "fairnessCost": 212.5
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "tie"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 10,
+      "title": "Random team 10",
+      "people": 12,
+      "shifts": 28,
+      "places": 42,
+      "quality": "time-limit",
+      "gapPercent": 36.35,
+      "emptyProven": true,
+      "solveMs": 20139,
+      "stage1Ms": 92,
+      "stage2Ms": 20029,
+      "greedyMs": 39.5,
+      "checks": 498,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 13.3,
+        "nightSpread": 0,
+        "weekendSpread": 1.33,
+        "fairnessCost": 133.3
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 33.3,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 266.7
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 11,
+      "title": "Random team 11",
+      "people": 14,
+      "shifts": 28,
+      "places": 38,
+      "quality": "time-limit",
+      "gapPercent": 14.81,
+      "emptyProven": true,
+      "solveMs": 20086,
+      "stage1Ms": 50,
+      "stage2Ms": 20023,
+      "greedyMs": 33.1,
+      "checks": 478,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 26.7,
+        "nightSpread": 1,
+        "weekendSpread": 1.25,
+        "fairnessCost": 245.8
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 26.7,
+        "nightSpread": 2,
+        "weekendSpread": 2,
+        "fairnessCost": 333.3
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "win",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 12,
+      "title": "Random team 12",
+      "people": 16,
+      "shifts": 21,
+      "places": 54,
+      "quality": "time-limit",
+      "gapPercent": 39.5,
+      "emptyProven": true,
+      "solveMs": 20108,
+      "stage1Ms": 61,
+      "stage2Ms": 20030,
+      "greedyMs": 37,
+      "checks": 618,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 13.3,
+        "nightSpread": 0,
+        "weekendSpread": 1.67,
+        "fairnessCost": 150
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 23.3,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 216.7
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 13,
+      "title": "Random team 13",
+      "people": 6,
+      "shifts": 21,
+      "places": 21,
+      "quality": "within-gap",
+      "gapPercent": 4.98,
+      "emptyProven": true,
+      "solveMs": 5241,
+      "stage1Ms": 25,
+      "stage2Ms": 5210,
+      "greedyMs": 8.7,
+      "checks": 265,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0.75,
+        "weekendSpread": 1,
+        "fairnessCost": 187.5
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 5,
+        "weekendSpread": 2.5,
+        "fairnessCost": 475
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "win",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 14,
+      "title": "Random team 14",
+      "people": 8,
+      "shifts": 21,
+      "places": 23,
+      "quality": "within-gap",
+      "gapPercent": 5,
+      "emptyProven": true,
+      "solveMs": 16086,
+      "stage1Ms": 26,
+      "stage2Ms": 16052,
+      "greedyMs": 12,
+      "checks": 295,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0,
+        "weekendSpread": 1.67,
+        "fairnessCost": 183.3
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 200
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 15,
+      "title": "Random team 15",
+      "people": 10,
+      "shifts": 28,
+      "places": 28,
+      "quality": "time-limit",
+      "gapPercent": 8.34,
+      "emptyProven": true,
+      "solveMs": 20073,
+      "stage1Ms": 38,
+      "stage2Ms": 20023,
+      "greedyMs": 16.5,
+      "checks": 364,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0,
+        "weekendSpread": 1.67,
+        "fairnessCost": 183.3
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 40,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 300
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 16,
+      "title": "Random team 16",
+      "people": 12,
+      "shifts": 21,
+      "places": 31,
+      "quality": "time-limit",
+      "gapPercent": 6.94,
+      "emptyProven": true,
+      "solveMs": 20053,
+      "stage1Ms": 27,
+      "stage2Ms": 20018,
+      "greedyMs": 27.6,
+      "checks": 391,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 26.7,
+        "nightSpread": 0,
+        "weekendSpread": 1.25,
+        "fairnessCost": 195.8
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 26.7,
+        "nightSpread": 0,
+        "weekendSpread": 2.5,
+        "fairnessCost": 258.3
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 17,
+      "title": "Random team 17",
+      "people": 14,
+      "shifts": 21,
+      "places": 61,
+      "quality": "time-limit",
+      "gapPercent": 33.79,
+      "emptyProven": true,
+      "solveMs": 20139,
+      "stage1Ms": 80,
+      "stage2Ms": 20041,
+      "greedyMs": 59.2,
+      "checks": 681,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 10,
+        "nightSpread": 0,
+        "weekendSpread": 1.67,
+        "fairnessCost": 133.3
+      },
+      "greedy": {
+        "emptyPlaces": 1,
+        "hourSpread": 30,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 250
+      },
+      "byMetric": {
+        "emptyPlaces": "win",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 18,
+      "title": "Random team 18",
+      "people": 16,
+      "shifts": 21,
+      "places": 52,
+      "quality": "time-limit",
+      "gapPercent": 33.45,
+      "emptyProven": true,
+      "solveMs": 20098,
+      "stage1Ms": 54,
+      "stage2Ms": 20025,
+      "greedyMs": 44.3,
+      "checks": 596,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0,
+        "weekendSpread": 1.33,
+        "fairnessCost": 166.7
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0,
+        "weekendSpread": 2.67,
+        "fairnessCost": 233.3
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 19,
+      "title": "Random team 19",
+      "people": 6,
+      "shifts": 21,
+      "places": 21,
+      "quality": "time-limit",
+      "gapPercent": 10.08,
+      "emptyProven": true,
+      "solveMs": 20050,
+      "stage1Ms": 28,
+      "stage2Ms": 20015,
+      "greedyMs": 24.6,
+      "checks": 265,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 25,
+        "nightSpread": 0,
+        "weekendSpread": 1,
+        "fairnessCost": 175
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 25,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 225
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 20,
+      "title": "Random team 20",
+      "people": 8,
+      "shifts": 21,
+      "places": 23,
+      "quality": "within-gap",
+      "gapPercent": 5,
+      "emptyProven": true,
+      "solveMs": 15072,
+      "stage1Ms": 66,
+      "stage2Ms": 14987,
+      "greedyMs": 12.4,
+      "checks": 295,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 13.3,
+        "nightSpread": 0.75,
+        "weekendSpread": 1.67,
+        "fairnessCost": 187.5
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 40,
+        "nightSpread": 1.5,
+        "weekendSpread": 2,
+        "fairnessCost": 375
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "win",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 21,
+      "title": "Random team 21",
+      "people": 10,
+      "shifts": 21,
+      "places": 28,
+      "quality": "within-gap",
+      "gapPercent": 4.91,
+      "emptyProven": true,
+      "solveMs": 3549,
+      "stage1Ms": 29,
+      "stage2Ms": 3511,
+      "greedyMs": 14.3,
+      "checks": 352,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0.83,
+        "weekendSpread": 1.25,
+        "fairnessCost": 204.2
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0.83,
+        "weekendSpread": 2,
+        "fairnessCost": 241.7
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 22,
+      "title": "Random team 22",
+      "people": 12,
+      "shifts": 28,
+      "places": 30,
+      "quality": "time-limit",
+      "gapPercent": 39.8,
+      "emptyProven": true,
+      "solveMs": 20123,
+      "stage1Ms": 62,
+      "stage2Ms": 20038,
+      "greedyMs": 30.6,
+      "checks": 398,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 26.7,
+        "nightSpread": 2,
+        "weekendSpread": 1.67,
+        "fairnessCost": 316.7
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 26.7,
+        "nightSpread": 2,
+        "weekendSpread": 2,
+        "fairnessCost": 333.3
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 23,
+      "title": "Random team 23",
+      "people": 14,
+      "shifts": 28,
+      "places": 41,
+      "quality": "time-limit",
+      "gapPercent": 11.47,
+      "emptyProven": true,
+      "solveMs": 20114,
+      "stage1Ms": 64,
+      "stage2Ms": 20029,
+      "greedyMs": 36.9,
+      "checks": 469,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 4,
+        "hourSpread": 30,
+        "nightSpread": 0,
+        "weekendSpread": 1.33,
+        "fairnessCost": 216.7
+      },
+      "greedy": {
+        "emptyPlaces": 4,
+        "hourSpread": 40,
+        "nightSpread": 0,
+        "weekendSpread": 1.67,
+        "fairnessCost": 283.3
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 24,
+      "title": "Random team 24",
+      "people": 16,
+      "shifts": 28,
+      "places": 50,
+      "quality": "time-limit",
+      "gapPercent": 70.89,
+      "emptyProven": true,
+      "solveMs": 20204,
+      "stage1Ms": 111,
+      "stage2Ms": 20068,
+      "greedyMs": 63.8,
+      "checks": 592,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 10,
+        "nightSpread": 1,
+        "weekendSpread": 2,
+        "fairnessCost": 200
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 30,
+        "nightSpread": 1,
+        "weekendSpread": 2,
+        "fairnessCost": 300
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "tie"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 25,
+      "title": "Random team 25",
+      "people": 6,
+      "shifts": 28,
+      "places": 28,
+      "quality": "within-gap",
+      "gapPercent": 4.59,
+      "emptyProven": true,
+      "solveMs": 1909,
+      "stage1Ms": 36,
+      "stage2Ms": 1859,
+      "greedyMs": 12,
+      "checks": 254,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 10,
+        "hourSpread": 20,
+        "nightSpread": 0.33,
+        "weekendSpread": 0,
+        "fairnessCost": 116.7
+      },
+      "greedy": {
+        "emptyPlaces": 10,
+        "hourSpread": 20,
+        "nightSpread": 1.67,
+        "weekendSpread": 2.67,
+        "fairnessCost": 316.7
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "win",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 26,
+      "title": "Random team 26",
+      "people": 8,
+      "shifts": 28,
+      "places": 28,
+      "quality": "within-gap",
+      "gapPercent": 4.45,
+      "emptyProven": true,
+      "solveMs": 81,
+      "stage1Ms": 28,
+      "stage2Ms": 48,
+      "greedyMs": 9.2,
+      "checks": 352,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 40,
+        "nightSpread": 1,
+        "weekendSpread": 2,
+        "fairnessCost": 350
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 40,
+        "nightSpread": 1,
+        "weekendSpread": 2,
+        "fairnessCost": 350
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "tie"
+      },
+      "overall": "tie"
+    },
+    {
+      "seed": 27,
+      "title": "Random team 27",
+      "people": 10,
+      "shifts": 28,
+      "places": 28,
+      "quality": "within-gap",
+      "gapPercent": 4.8,
+      "emptyProven": true,
+      "solveMs": 20082,
+      "stage1Ms": 51,
+      "stage2Ms": 20015,
+      "greedyMs": 16.7,
+      "checks": 362,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 1.33,
+        "weekendSpread": 1.33,
+        "fairnessCost": 233.3
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 2,
+        "weekendSpread": 1.67,
+        "fairnessCost": 283.3
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "win",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 28,
+      "title": "Random team 28",
+      "people": 12,
+      "shifts": 21,
+      "places": 34,
+      "quality": "within-gap",
+      "gapPercent": 2.01,
+      "emptyProven": true,
+      "solveMs": 546,
+      "stage1Ms": 23,
+      "stage2Ms": 515,
+      "greedyMs": 22.3,
+      "checks": 412,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0,
+        "weekendSpread": 1.67,
+        "fairnessCost": 183.3
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 200
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 29,
+      "title": "Random team 29",
+      "people": 14,
+      "shifts": 21,
+      "places": 33,
+      "quality": "time-limit",
+      "gapPercent": 6.99,
+      "emptyProven": true,
+      "solveMs": 20053,
+      "stage1Ms": 27,
+      "stage2Ms": 20019,
+      "greedyMs": 23.1,
+      "checks": 433,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 26.7,
+        "nightSpread": 0,
+        "weekendSpread": 1,
+        "fairnessCost": 183.3
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 40,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 300
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "seed": 30,
+      "title": "Random team 30",
+      "people": 16,
+      "shifts": 28,
+      "places": 45,
+      "quality": "time-limit",
+      "gapPercent": 8.96,
+      "emptyProven": true,
+      "solveMs": 20116,
+      "stage1Ms": 62,
+      "stage2Ms": 20034,
+      "greedyMs": 49.4,
+      "checks": 547,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 21.7,
+        "nightSpread": 1.25,
+        "weekendSpread": 1.25,
+        "fairnessCost": 233.3
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 30,
+        "nightSpread": 1.67,
+        "weekendSpread": 1.67,
+        "fairnessCost": 316.7
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "win",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    }
+  ],
+  "summary": {
+    "overall": {
+      "win": 28,
+      "tie": 2,
+      "loss": 0
+    },
+    "emptyPlaces": {
+      "win": 2,
+      "tie": 28,
+      "loss": 0
+    },
+    "hourSpread": {
+      "win": 11,
+      "tie": 19,
+      "loss": 0
+    },
+    "nightSpread": {
+      "win": 8,
+      "tie": 22,
+      "loss": 0
+    },
+    "weekendSpread": {
+      "win": 26,
+      "tie": 4,
+      "loss": 0
+    },
+    "quality": {
+      "optimal": 1,
+      "withinGap": 12,
+      "timeLimit": 17,
+      "failed": 0
+    },
+    "withEmptyPlaces": 7,
+    "emptyPlacesSaved": 2,
+    "maxSolveMs": 20204
+  },
+  "scaling": [
+    {
+      "title": "Random team 1010",
+      "people": 10,
+      "shifts": 28,
+      "places": 31,
+      "quality": "within-gap",
+      "gapPercent": 0.07,
+      "emptyProven": true,
+      "solveMs": 415,
+      "stage1Ms": 36,
+      "stage2Ms": 367,
+      "greedyMs": 20.2,
+      "checks": 366,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 3,
+        "hourSpread": 50,
+        "nightSpread": 0,
+        "weekendSpread": 1.33,
+        "fairnessCost": 316.7
+      },
+      "greedy": {
+        "emptyPlaces": 3,
+        "hourSpread": 50,
+        "nightSpread": 0,
+        "weekendSpread": 2.67,
+        "fairnessCost": 383.3
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "tie",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "title": "Random team 1020",
+      "people": 20,
+      "shifts": 21,
+      "places": 55,
+      "quality": "time-limit",
+      "gapPercent": 23.31,
+      "emptyProven": true,
+      "solveMs": 20097,
+      "stage1Ms": 51,
+      "stage2Ms": 20029,
+      "greedyMs": 38.2,
+      "checks": 647,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 25,
+        "nightSpread": 0,
+        "weekendSpread": 1,
+        "fairnessCost": 175
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 35,
+        "nightSpread": 0,
+        "weekendSpread": 1.67,
+        "fairnessCost": 258.3
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    },
+    {
+      "title": "Random team 1040",
+      "people": 40,
+      "shifts": 21,
+      "places": 156,
+      "quality": "time-limit",
+      "gapPercent": 92.52,
+      "emptyProven": true,
+      "solveMs": 20369,
+      "stage1Ms": 261,
+      "stage2Ms": 20070,
+      "greedyMs": 411,
+      "checks": 1680,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 16.7,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 183.3
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 40,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 300
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "tie"
+      },
+      "overall": "win"
+    },
+    {
+      "title": "Random team 1060",
+      "people": 60,
+      "shifts": 28,
+      "places": 186,
+      "quality": "time-limit",
+      "gapPercent": 61.99,
+      "emptyProven": true,
+      "solveMs": 20858,
+      "stage1Ms": 552,
+      "stage2Ms": 20137,
+      "greedyMs": 634.5,
+      "checks": 2058,
+      "checkerOk": true,
+      "optimizer": {
+        "emptyPlaces": 0,
+        "hourSpread": 20,
+        "nightSpread": 0,
+        "weekendSpread": 2,
+        "fairnessCost": 200
+      },
+      "greedy": {
+        "emptyPlaces": 0,
+        "hourSpread": 33.3,
+        "nightSpread": 0,
+        "weekendSpread": 3.33,
+        "fairnessCost": 333.3
+      },
+      "byMetric": {
+        "emptyPlaces": "tie",
+        "hourSpread": "win",
+        "nightSpread": "tie",
+        "weekendSpread": "win"
+      },
+      "overall": "win"
+    }
+  ]
+}

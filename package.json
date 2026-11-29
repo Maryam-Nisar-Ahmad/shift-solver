@@ -9,12 +9,14 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "bench": "vite-node scripts/benchmark.ts"
   },
   "dependencies": {
     "highs": "1.15.4"
   },
   "devDependencies": {
+    "@types/node": "22.20.5",
     "typescript": "5.9.3",
     "vite": "7.3.8",
     "vitest": "3.2.7"
